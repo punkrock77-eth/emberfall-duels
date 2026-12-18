@@ -108,8 +108,9 @@ export function chooseFoePlay(game) {
 
 export function foeIntentText(game) {
   const foe = game.foe;
+  const name = foe.name.replace(/^The /, '');
   const playable = foe.hand.filter((id) => canAfford(foe, id)).length;
-  if (foe.mana >= 5 && foe.hand.length >= 3) return 'Vex is holding something heavy\u2026';
-  if (playable === 0) return 'Vex has nothing he can afford.';
-  return `Vex can afford ${playable} of his ${foe.hand.length} cards.`;
+  if (foe.mana >= 5 && foe.hand.length >= 3) return `${name} is holding something heavy\u2026`;
+  if (playable === 0) return `${name} has nothing affordable.`;
+  return `${name} can afford ${playable} of ${foe.hand.length} cards.`;
 }

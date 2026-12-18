@@ -2,7 +2,7 @@
 // state. Card faces are drawn with inline SVG spirit portraits, one per
 // card, tinted by suit so suits read by colour and shape at a glance.
 
-import { CARDS, LANES, SUITS } from './cards.js';
+import { CARDS, LANES, SUITS, RIVALS } from './cards.js';
 import { effectivePower, shrineBonus } from './state.js';
 import { foeIntentText } from './ai.js';
 
@@ -28,6 +28,10 @@ const ART = {
   frost: '<path d="M50 6 L50 78 M18 24 L82 60 M82 24 L18 60 M50 6 L38 20 M50 6 L62 20 M50 78 L38 64 M50 78 L62 64" class="mouth"/>',
   fall: '<path d="M28 8 L36 30 L58 30 L40 44 L46 66 L28 52 L10 66 L16 44 L0 30 L20 30 Z" transform="translate(14 2)"/><path d="M70 40 L76 56 L92 56 L79 66 L84 82 L70 72 L56 82 L61 66 L48 56 L64 56 Z"/>',
   renewal: '<path d="M50 78 L50 40 M50 52 Q30 52 24 30 Q46 32 50 52 M50 44 Q70 44 76 22 Q54 24 50 44"/><circle cx="50" cy="18" r="9" class="flame"/>',
+  kindle: '<path d="M50 8 C58 24 74 32 74 52 a24 22 0 1 1 -48 0 C26 32 42 24 50 8 Z"/><circle cx="42" cy="54" r="3.4" class="eye"/><circle cx="58" cy="54" r="3.4" class="eye"/><path d="M44 64 Q50 68 56 64" class="mouth"/>',
+  archer: '<path d="M30 10 Q66 42 30 76" class="mouth"/><path d="M30 10 L30 76" class="mouth"/><path d="M30 43 L84 43 M84 43 L70 34 M84 43 L70 52" class="mouth"/><circle cx="52" cy="43" r="6" class="flame"/>',
+  witch: '<path d="M50 4 L78 38 L22 38 Z"/><rect x="14" y="38" width="72" height="8" rx="4"/><circle cx="50" cy="60" r="17"/><circle cx="44" cy="58" r="3" class="eye"/><circle cx="56" cy="58" r="3" class="eye"/><path d="M44 68 Q50 64 56 68" class="mouth"/>',
+  knight: '<path d="M50 6 L72 18 L72 46 Q72 66 50 78 Q28 66 28 46 L28 18 Z"/><path d="M50 6 L50 78 M32 34 L68 34" class="mouth"/><circle cx="42" cy="26" r="3" class="eye"/><circle cx="58" cy="26" r="3" class="eye"/><path d="M78 12 L92 6 L84 20 Z" class="flame"/>',
 };
 
 export function suitIcon(suit, size = 18) {
@@ -72,7 +76,7 @@ export function makeHandCard(cardId, index, state) {
   return el;
 }
 
-export function makeBoardSpirit(spirit, lane, sideName, targetable) {
+export function makeBoardSpirit(spirit, lane, sideName, targetable, game = null) {
   const def = CARDS[spirit.cardId];
   const bonus = shrineBonus(spirit, lane);
   const el = document.createElement('button');
@@ -93,10 +97,10 @@ export function makeBoardSpirit(spirit, lane, sideName, targetable) {
     <div class="card-art suit-${def.suit}">${spiritArt(spirit.cardId)}${spirit.frozen ? '<span class="frozen-tag">FROZEN</span>' : ''}</div>
     <div class="card-keywords">${(def.keywords || []).join(' &middot; ') || SUITS[def.suit].label}</div>
     <div class="card-stats">
-      <span class="stat power${bonus ? ' boosted' : ''}" title="Power${bonus ? ' (shrine +1)' : ''}">${effectivePower(spirit, lane)}${bonus ? '<i>+1</i>' : ''}</span>
+      <span class="stat power${bonus ? ' boosted' : ''}" title="Power${bonus ? ' (shrine +1)' : ''}">${effectivePower(spirit, lane, game)}${bonus ? '<i>+1</i>' : ''}</span>
       <span class="stat health${hurt}" title="Health">${spirit.health}</span>
     </div>`;
-  el.setAttribute('aria-label', `${def.name}, power ${effectivePower(spirit, lane)}, health ${spirit.health}`);
+  el.setAttribute('aria-label', `${def.name}, power ${effectivePower(spirit, lane, game)}, health ${spirit.health}`);
   return el;
 }
 
@@ -128,7 +132,7 @@ function heroPortrait(who) {
 
 export function renderHeroBar(el, game, who, targetable) {
   const side = who === 'foe' ? game.foe : game.player;
-  const title = who === 'foe' ? 'Warden Vex' : 'You &middot; Lantern Keeper';
+  const title = who === 'foe' ? (RIVALS[game.rival]?.name || 'Warden Vex') : 'You &middot; Lantern Keeper';
   const sub = who === 'foe' ? foeIntentText(game) : 'Bring his lantern down.';
   el.className = `hero-bar ${who}${targetable ? ' targetable' : ''}`;
   el.dataset.hero = who;
@@ -167,7 +171,7 @@ export function renderLanes(el, game, ui) {
     const foeSlot = document.createElement('div');
     foeSlot.className = 'slot foe-slot';
     if (foeSpirit) {
-      foeSlot.appendChild(makeBoardSpirit(foeSpirit, lane, 'foe', ui.targetLanes.foe.includes(lane)));
+      foeSlot.appendChild(makeBoardSpirit(foeSpirit, lane, 'foe', ui.targetLanes.foe.includes(lane), game));
     } else {
       foeSlot.innerHTML = '<div class="slot-ghost">empty</div>';
     }
@@ -180,7 +184,7 @@ export function renderLanes(el, game, ui) {
     playerSlot.className = `slot player-slot${ui.legalLanes.includes(lane) ? ' legal' : ''}`;
     playerSlot.dataset.lane = String(lane);
     if (playerSpirit) {
-      playerSlot.appendChild(makeBoardSpirit(playerSpirit, lane, 'player', ui.targetLanes.player.includes(lane)));
+      playerSlot.appendChild(makeBoardSpirit(playerSpirit, lane, 'player', ui.targetLanes.player.includes(lane), game));
     } else {
       playerSlot.innerHTML = `<div class="slot-ghost">${ui.legalLanes.includes(lane) ? 'play here' : 'empty'}</div>`;
     }
@@ -211,6 +215,24 @@ export function renderLog(el, game) {
     .map((line) => `<div class="log-line ${line.tone}">${line.text}</div>`)
     .join('');
   el.scrollTop = el.scrollHeight;
+}
+
+export function renderOmen(el, game) {
+  if (!el || !game.omen) return;
+  el.className = `omen suit-${game.omen.suit}`;
+  el.innerHTML = `${suitIcon(game.omen.suit, 20)}<span><b>Omen: ${game.omen.name}</b><small>${game.omen.text}</small></span>`;
+}
+
+export function renderRivals(el, chosen) {
+  el.innerHTML = '';
+  Object.entries(RIVALS).forEach(([id, rival]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `rival-card${id === chosen ? ' chosen' : ''}`;
+    btn.dataset.rival = id;
+    btn.innerHTML = `<b>${rival.name}</b><small>${rival.title}</small><span>${rival.life} Life &middot; ${rival.style}</span>`;
+    el.appendChild(btn);
+  });
 }
 
 export function renderTitleCards(el) {

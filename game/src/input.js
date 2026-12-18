@@ -27,6 +27,10 @@ export function bindInput(handlers) {
   document.getElementById('restart-btn').addEventListener('click', () => handlers.onRestart());
   document.getElementById('play-story').addEventListener('click', () => handlers.onPlay('story'));
   document.getElementById('play-challenge').addEventListener('click', () => handlers.onPlay('challenge'));
+  document.getElementById('rival-row').addEventListener('click', (event) => {
+    const rival = event.target.closest('[data-rival]');
+    if (rival) handlers.onRival(rival.dataset.rival);
+  });
   document.getElementById('again-btn').addEventListener('click', () => handlers.onPlay(null));
   document.getElementById('title-btn').addEventListener('click', () => handlers.onTitle());
 

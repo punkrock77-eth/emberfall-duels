@@ -6,12 +6,14 @@
 
 **Emberfall Duels** is a complete, original card duel that runs offline in a
 desktop browser from static files. Command ember, tide, grove and star spirits
-across three shrines against Warden Vex: matching a shrine grants +1 Power,
-playing two cards of one suit in a turn triggers Resonance for +1 mana, Guards
-must be attacked before the hero behind them, and Swift, Drain, Thorns, Bloom,
-Spark and Frostbind effects make every hand a decision. Story and Challenge
-duels, keyboard and mouse play, synthesized sound, animated attacks, a battle
-log, and victory and defeat screens with duel statistics.
+across three shrines against three rivals on the lantern road — Warden Vex,
+the Mire Mother and the Ash King: matching a shrine grants +1 Power, a rotating
+Omen empowers one suit each round, playing two cards of one suit in a turn
+triggers Resonance for +1 mana, Guards must be attacked before the hero behind
+them, and Swift, Pierce, Kindle, Drain, Thorns, Bloom, Spark and Frostbind
+effects make every hand a decision. 27 cards, 34-card decks, Story and
+Challenge duels, keyboard and mouse play, synthesized sound, animated attacks,
+a battle log, and victory and defeat screens with duel statistics.
 
 ## Run it
 

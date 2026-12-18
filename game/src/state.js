@@ -1,7 +1,7 @@
 // Game state and rules for Emberfall Duels. No DOM in here: main.js drives
 // the turn flow and render.js paints whatever this module computes.
 
-import { CARDS, LANES, PLAYER_DECK, FOE_DECK } from './cards.js';
+import { CARDS, LANES, PLAYER_DECK, FOE_DECK, RIVALS, OMENS } from './cards.js';
 
 export function makeRng(seed) {
   let a = seed >>> 0 || 1;
@@ -43,19 +43,28 @@ function makeSide(name, deckIds, rng, life) {
   };
 }
 
-export function createGame({ seed = 1, difficulty = 'story' } = {}) {
+export function createGame({ seed = 1, difficulty = 'story', rival = 'vex' } = {}) {
   const rng = makeRng(seed);
-  const foeLife = difficulty === 'challenge' ? 26 : 20;
+  const foeDef = RIVALS[rival] || RIVALS.vex;
+  const foeLife = difficulty === 'challenge' ? foeDef.life + 6 : foeDef.life;
   const game = {
-    rng, difficulty, round: 0, phase: 'title',
+    rng, difficulty, rival, round: 0, phase: 'title',
+    omen: OMENS[Math.floor(rng() * OMENS.length)],
     player: makeSide('You, the Lantern Keeper', PLAYER_DECK, rng, 20),
-    foe: makeSide('Warden Vex', FOE_DECK, rng, foeLife),
+    foe: makeSide(foeDef.name, FOE_DECK, rng, foeLife),
     log: [], stats: { damageDealt: 0, cardsPlayed: 0, resonance: 0 },
     winner: null,
   };
   for (let i = 0; i < 4; i++) drawCard(game, game.player);
-  for (let i = 0; i < (difficulty === 'challenge' ? 5 : 4); i++) drawCard(game, game.foe);
+  for (let i = 0; i < (difficulty === 'challenge' ? foeDef.hand + 1 : foeDef.hand); i++) drawCard(game, game.foe);
   return game;
+}
+
+export function rotateOmen(game) {
+  const next = OMENS.filter((omen) => omen.suit !== game.omen.suit);
+  game.omen = next[Math.floor(game.rng() * next.length)];
+  logLine(game, `Omen: ${game.omen.name}. ${game.omen.text}`, 'good');
+  return game.omen;
 }
 
 export function otherSide(game, side) {
@@ -96,8 +105,9 @@ export function shrineBonus(spirit, laneIndex) {
   return def.suit === 'star' || def.suit === LANES[laneIndex].suit ? 1 : 0;
 }
 
-export function effectivePower(spirit, laneIndex) {
-  return spirit.power + shrineBonus(spirit, laneIndex);
+export function effectivePower(spirit, laneIndex, game = null) {
+  const omenBonus = game && game.omen && CARDS[spirit.cardId].suit === game.omen.suit ? 1 : 0;
+  return spirit.power + shrineBonus(spirit, laneIndex) + omenBonus;
 }
 
 export function canAfford(side, cardId) {
@@ -161,6 +171,10 @@ function applyOnPlay(game, side, spirit, lane, events) {
       events.push({ type: 'heroHit', side: foe, amount: 2 });
     }
   }
+  if (def.keywords.includes('Kindle')) {
+    side.mana += 1;
+    logLine(game, `Kindle! ${def.name} feeds the flame: +1 mana.`, 'good');
+  }
   if (def.keywords.includes('Swift')) {
     events.push(...attackWith(game, side, lane));
   }
@@ -197,6 +211,21 @@ export function playSpell(game, side, handIndex, target) {
     }
   } else if (cardId === 'starfall') {
     [0, 1, 2].forEach((lane) => { if (foe.board[lane]) damageSpirit(game, foe, lane, 2, events); });
+  } else if (cardId === 'kindleFlame') {
+    if (target && target.hero) {
+      damageHero(game, foe, 3, 'Kindle Flame');
+      events.push({ type: 'heroHit', side: foe, amount: 3 });
+    } else if (target) damageSpirit(game, foe, target.lane, 3, events);
+    side.mana += 1;
+    logLine(game, 'Kindle! The flame feeds back: +1 mana.', 'good');
+  } else if (cardId === 'tideWard' && target) {
+    const spirit = side.board[target.lane];
+    if (spirit) {
+      spirit.power += 1;
+      spirit.health = Math.min(spirit.maxHealth, spirit.health + 4);
+      logLine(game, `Tide Ward mends ${CARDS[spirit.cardId].name}.`, 'good');
+      events.push({ type: 'buff', spirit, lane: target.lane });
+    }
   } else if (cardId === 'renewal') {
     healHero(game, side, 6);
     side.board.forEach((spirit) => {
@@ -252,7 +281,7 @@ export function attackWith(game, side, lane) {
     events.push({ type: 'thaw', spirit, lane });
     return events;
   }
-  const power = effectivePower(spirit, lane);
+  const power = effectivePower(spirit, lane, game);
   let targetLane = foe.board[lane] ? lane : guardLane(foe);
   if (targetLane === -1) {
     events.push({ type: 'lunge', spirit, lane, toLane: lane, hero: true });
@@ -264,10 +293,15 @@ export function attackWith(game, side, lane) {
   const defender = foe.board[targetLane];
   events.push({ type: 'lunge', spirit, lane, toLane: targetLane, hero: false });
   logLine(game, `${CARDS[spirit.cardId].name} (${power}) strikes ${CARDS[defender.cardId].name}.`);
+  const excess = power - defender.health;
   damageSpirit(game, foe, targetLane, power, events);
+  if (excess > 0 && CARDS[spirit.cardId].keywords.includes('Pierce') && !game.winner) {
+    damageHero(game, foe, excess, `${CARDS[spirit.cardId].name} pierces through`);
+    events.push({ type: 'heroHit', side: foe, amount: excess });
+  }
   if (CARDS[spirit.cardId].keywords.includes('Drain')) healHero(game, side, power);
   // The defender strikes back, and Thorns bite on top.
-  const back = effectivePower(defender, targetLane)
+  const back = effectivePower(defender, targetLane, game)
     + (CARDS[defender.cardId].keywords.includes('Thorns') ? 1 : 0);
   if (side.board[lane] === spirit) damageSpirit(game, side, lane, back, events);
   return events;

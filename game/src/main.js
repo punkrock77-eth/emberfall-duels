@@ -4,12 +4,12 @@
 import { CARDS } from './cards.js';
 import {
   createGame, startTurn, playSpirit, playSpell, attackWith,
-  legalLanes, logLine, makeSpirit, checkWinner,
+  legalLanes, logLine, makeSpirit, checkWinner, rotateOmen,
 } from './state.js';
 import { chooseFoePlay } from './ai.js';
 import {
   renderHeroBar, renderFoeHand, renderLanes, renderPlayerHand,
-  renderLog, renderTitleCards,
+  renderLog, renderTitleCards, renderOmen, renderRivals,
 } from './render.js';
 import { bindInput } from './input.js';
 import { sounds, toggleMute, isMuted } from './audio.js';
@@ -20,7 +20,8 @@ const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
 let seed = Number(params.get('seed')) || Math.floor(Math.random() * 1e9);
 let difficulty = 'story';
-let game = createGame({ seed, difficulty });
+let rival = 'vex';
+let game = createGame({ seed, difficulty, rival });
 let selected = null;
 let cursorLane = 1;
 let busy = false;
@@ -70,6 +71,7 @@ function render() {
   renderLanes($('lanes'), game, ui);
   renderPlayerHand($('player-hand'), game, ui);
   renderLog($('log'), game);
+  renderOmen($('omen'), game);
   $('round-label').textContent = `Round ${Math.max(1, game.round)} \u00b7 ${difficulty === 'challenge' ? 'Challenge' : 'Story'} duel`;
   $('turn-banner').textContent = game.winner
     ? (game.winner === 'player' ? 'Victory!' : 'Defeat')
@@ -153,7 +155,7 @@ function showEnd() {
 function newGame(nextDifficulty) {
   if (nextDifficulty) difficulty = nextDifficulty;
   seed = Math.floor(Math.random() * 1e9);
-  game = createGame({ seed, difficulty });
+  game = createGame({ seed, difficulty, rival });
   selected = null;
   busy = false;
   game.round = 1;
@@ -230,6 +232,7 @@ async function foeTurn() {
   }
   if (game.winner) return;
   game.round += 1;
+  rotateOmen(game);
   game.phase = 'player';
   startTurn(game, game.player);
   logLine(game, `Round ${game.round}: your mana rises to ${game.player.maxMana}.`, 'good');
@@ -286,25 +289,28 @@ function onBoardSpirit(sideName, lane) {
 }
 
 function setupShotScene() {
-  game = createGame({ seed, difficulty: 'story' });
+  rival = 'ash';
+  game = createGame({ seed, difficulty: 'story', rival });
+  game.omen = { suit: 'ember', name: 'Ember Rising', text: 'Ember spirits +1 Power this round.' };
   game.round = 5;
   game.phase = 'player';
   game.player.life = 14;
   game.foe.life = 16;
   game.player.mana = 4; game.player.maxMana = 5;
   game.foe.mana = 1; game.foe.maxMana = 5;
-  game.player.hand = ['lanternWisp', 'emberSurge', 'frostbind', 'starMoth', 'sparkDart'];
+  game.player.hand = ['lanternWisp', 'emberSurge', 'frostbind', 'cometKnight', 'kindleFlame'];
   game.foe.hand = ['magmaGolem', 'sparkDart', 'groveCub', 'starfall'];
   game.player.deck = game.player.deck.slice(0, 17);
   game.foe.deck = game.foe.deck.slice(0, 18);
   const cub = makeSpirit('groveCub', 'player'); cub.health = 3;
   game.player.board = [null, makeSpirit('reefGuardian', 'player'), cub];
-  const serpent = makeSpirit('tideSerpent', 'foe'); serpent.health = 3;
-  game.foe.board = [makeSpirit('thornback', 'foe'), serpent, makeSpirit('elderStag', 'foe')];
+  const archer = makeSpirit('mistArcher', 'foe'); archer.health = 2;
+  game.foe.board = [makeSpirit('thornback', 'foe'), archer, makeSpirit('elderStag', 'foe')];
   game.stats = { damageDealt: 9, cardsPlayed: 8, resonance: 2 };
   logLine(game, 'Grove Cub strikes Elder Stag for 3. Bloom mends you.');
   logLine(game, 'Resonance! tide answers tide: +1 mana.', 'good');
-  logLine(game, 'Vex plays Elder Stag at the Grove Shrine.');
+  logLine(game, 'Omen: Ember Rising. Ember spirits +1 Power this round.', 'good');
+  logLine(game, 'The Ash King plays Elder Stag at the Grove Shrine.');
   logLine(game, 'Your Lantern Wisp is Swift: it strikes the moment it lands.', 'good');
   selected = 0;
   cursorLane = 0;
@@ -327,6 +333,7 @@ function setupShotScene() {
 function boot() {
   startEmbers($('embers'));
   renderTitleCards($('title-cards'));
+  renderRivals($('rival-row'), rival);
   bindInput({
     onHandCard,
     onBoardSpirit,
@@ -349,6 +356,7 @@ function boot() {
     },
     onRestart: () => newGame(difficulty),
     onPlay: (next) => newGame(next || difficulty),
+    onRival: (next) => { rival = next; renderRivals($('rival-row'), rival); sounds.select(); },
     onTitle: () => {
       $('end-screen').classList.add('hidden');
       $('title-screen').classList.remove('hidden');

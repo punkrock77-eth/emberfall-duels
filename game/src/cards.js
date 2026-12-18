@@ -38,7 +38,30 @@ export const CARDS = {
   frostbind:   { name: 'Frostbind',     cost: 3, suit: 'tide',  kind: 'spell', target: 'enemySpirit', art: 'frost', text: 'Deal 1 to an enemy spirit and freeze it: it skips its next attack.' },
   starfall:    { name: 'Starfall',      cost: 3, suit: 'star',  kind: 'spell', target: 'none', art: 'fall', text: 'Deal 2 damage to every enemy spirit.' },
   renewal:     { name: 'Renewal',       cost: 4, suit: 'grove', kind: 'spell', target: 'none', art: 'renewal', text: 'Heal your hero for 6. Your spirits gain +2 Health.' },
+  kindleSprite:{ name: 'Kindle Sprite', cost: 2, suit: 'ember', kind: 'spirit', power: 2, health: 2, keywords: ['Kindle'], art: 'kindle', text: 'Kindle: gain 1 mana when played.' },
+  mistArcher:  { name: 'Mist Archer',   cost: 3, suit: 'tide',  kind: 'spirit', power: 4, health: 2, keywords: ['Pierce'], art: 'archer', text: 'Pierce: excess damage hits the enemy hero.' },
+  briarWitch:  { name: 'Briar Witch',   cost: 4, suit: 'grove', kind: 'spirit', power: 3, health: 5, keywords: ['Thorns', 'Bloom'], art: 'witch', text: 'Thorns. Bloom: heal your hero for 3.' },
+  cometKnight: { name: 'Comet Knight',  cost: 5, suit: 'star',  kind: 'spirit', power: 5, health: 4, keywords: ['Swift', 'Pierce'], art: 'knight', text: 'Swift. Pierce. Matches every shrine.' },
+  kindleFlame: { name: 'Kindle Flame',  cost: 2, suit: 'ember', kind: 'spell', target: 'enemy', art: 'dart', text: 'Deal 3 damage. Kindle: gain 1 mana.' },
+  tideWard:    { name: 'Tide Ward',     cost: 2, suit: 'tide',  kind: 'spell', target: 'ally', art: 'mend', text: 'Heal a friendly spirit for 4. It gains +1 Power.' },
 };
+
+// Three rivals on the lantern road. Each reads differently: Vex guards,
+// the Mire Mother heals and thorns, the Ash King races face damage.
+export const RIVALS = {
+  vex:  { name: 'Warden Vex',   title: 'Keeper of the Ninth Lantern', life: 20, hand: 4, style: 'Guards & removal' },
+  mire: { name: 'Mire Mother',  title: 'She Who Roots the Dark',      life: 23, hand: 4, style: 'Thorns & healing' },
+  ash:  { name: 'The Ash King', title: 'Last Flame of Emberfall',     life: 24, hand: 5, style: 'Swift & Pierce race' },
+};
+
+// One omen rules each round: spirits of its suit strike for +1 Power,
+// on top of any shrine bonus. Star omens bless Star spirits only.
+export const OMENS = [
+  { suit: 'ember', name: 'Ember Rising', text: 'Ember spirits +1 Power this round.' },
+  { suit: 'tide',  name: 'Tide Turning', text: 'Tide spirits +1 Power this round.' },
+  { suit: 'grove', name: 'Grove Waking', text: 'Grove spirits +1 Power this round.' },
+  { suit: 'star',  name: 'Starfall Hour', text: 'Star spirits +1 Power this round.' },
+];
 
 export const PLAYER_DECK = [
   'cinderImp', 'cinderImp', 'puddleSprite', 'emberFox', 'emberFox', 'groveCub',
@@ -46,6 +69,7 @@ export const PLAYER_DECK = [
   'reefGuardian', 'elderStag', 'ashPhoenix', 'starDrake', 'deepLeviathan', 'worldrootTitan',
   'sparkDart', 'sparkDart', 'mendlight', 'emberSurge', 'emberSurge', 'frostbind',
   'starfall', 'renewal', 'groveCub', 'tideSerpent',
+  'kindleSprite', 'mistArcher', 'briarWitch', 'cometKnight', 'kindleFlame', 'tideWard',
 ];
 
 export const FOE_DECK = [
@@ -54,6 +78,7 @@ export const FOE_DECK = [
   'magmaGolem', 'reefGuardian', 'elderStag', 'ashPhoenix', 'starDrake', 'deepLeviathan',
   'worldrootTitan', 'sparkDart', 'mendlight', 'emberSurge', 'frostbind', 'frostbind',
   'starfall', 'renewal', 'emberFox', 'magmaGolem',
+  'kindleSprite', 'mistArcher', 'briarWitch', 'cometKnight', 'kindleFlame', 'tideWard',
 ];
 
 export function cardDef(id) {
