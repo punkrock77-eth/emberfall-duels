@@ -367,3 +367,22 @@ body {
 .suit-legend div { padding: 3px 8px; }
 .suit-legend small { font-size: 9.5px; }
 #rail-buttons button { padding: 7px 4px; }
+
+/* Rev5 compact pass: five rivals, nine boons, longer legend, 1280x800 */
+.rival-card { min-width: 0; flex: 1 1 170px; max-width: 205px; }
+.rival-card b { font-size: 15.5px; }
+.rival-card small { font-size: 11px; }
+.rival-card span { font-size: 11.5px; }
+.game-title { font-size: 50px; }
+.tagline { font-size: 16px; }
+#title-cards { transform: scale(.82); margin: -22px 0 -30px; }
+.rival-card { padding: 6px 10px; }
+.title-actions { margin: 8px 0 6px; }
+.big-btn { padding: 9px 20px; font-size: 16px; }
+.title-rules { font-size: 11.5px; gap: 4px 14px; }
+.title-rules li { max-width: 215px; }
+.suit-legend div { padding: 2px 8px; font-size: 11.5px; }
+#log { font-size: 12px; }
+#end-stats { flex-wrap: wrap; }
+#end-stats div { min-width: 104px; }
+#end-stats b { font-size: 30px; }

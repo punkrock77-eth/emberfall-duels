@@ -4,12 +4,15 @@
 
 export const CAMPAIGN_STAGES = [
   { rival: 'vex', stage: 'Stage I', reward: 'Unlock the Mire Mother' },
-  { rival: 'mire', stage: 'Stage II', reward: 'Unlock the Ash King' },
-  { rival: 'ash', stage: 'Stage III', reward: 'Light the last lantern' },
+  { rival: 'mire', stage: 'Stage II', reward: 'Unlock Sable Cartographer' },
+  { rival: 'sable', stage: 'Stage III', reward: 'Unlock the Ash King' },
+  { rival: 'ash', stage: 'Stage IV', reward: 'Unlock the Ninth Lantern' },
+  { rival: 'ninth', stage: 'Stage V · Boss', reward: 'Light the last lantern' },
 ];
 
-// Six boons, three offered. Each one bends a different rule of the duel,
-// so the draft is a real decision against the rival you picked.
+// Nine boons, three offered. Each one bends a different rule of the duel,
+// so the draft is a real decision against the rival you picked. The last
+// three are relics: they grant a keyword to your whole side all duel.
 export const BOONS = {
   emberHeart: {
     name: 'Ember Heart', glyph: '\u2764',
@@ -34,6 +37,18 @@ export const BOONS = {
   shrineBlessing: {
     name: 'Shrine Blessing', glyph: '\u25b2',
     text: 'Your spirits enter with +1 Power on their shrine.',
+  },
+  venomVial: {
+    name: 'Venom Vial', glyph: '\u2620',
+    text: 'Relic: your spirits gain Venom — struck spirits take 1 more.',
+  },
+  rallyBanner: {
+    name: 'Rally Banner', glyph: '\u2691',
+    text: 'Relic: your spirits enter with Rally — allies gain +1 Power.',
+  },
+  harvestMoon: {
+    name: 'Harvest Moon', glyph: '\u263d',
+    text: 'Relic: your spirits gain Harvest — draw when one dies.',
   },
 };
 

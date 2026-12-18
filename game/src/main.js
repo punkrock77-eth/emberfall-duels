@@ -172,7 +172,9 @@ function showEnd() {
     <div><b>${game.stats.resonance}</b><span>Resonances</span></div>
     <div><b>${game.stats.combo || 0}</b><span>Combo x3</span></div>
     <div><b>${game.stats.evolutions || 0}</b><span>Evolutions</span></div>
-    <div><b>${game.stats.flares || 0}</b><span>Lantern flares</span></div>`;
+    <div><b>${game.stats.flares || 0}</b><span>Lantern flares</span></div>
+    <div><b>${game.stats.rallies || 0}</b><span>Rallies</span></div>
+    <div><b>${game.stats.bossPhase ? 'Yes' : 'No'}</b><span>Boss phase</span></div>`;
   $('end-screen').classList.remove('hidden');
   if (won) sounds.victory(); else sounds.defeat();
   render();
@@ -344,36 +346,38 @@ function onBoardSpirit(sideName, lane) {
 }
 
 function setupShotScene() {
-  rival = 'ash';
+  rival = 'ninth';
   game = createGame({ seed, difficulty: 'story', rival });
   game.omen = { suit: 'ember', name: 'Ember Rising', text: 'Ember spirits +1 Power this round.' };
-  game.round = 5;
+  game.round = 6;
   game.phase = 'player';
+  game.bossPhase = true;
   game.player.life = 14;
-  game.foe.life = 16;
-  game.player.mana = 4; game.player.maxMana = 5;
-  game.foe.mana = 1; game.foe.maxMana = 5;
-  game.player.hand = ['lanternWisp', 'dawnPaladin', 'rimeOracle', 'cinderRevenant', 'kindleFlame'];
-  game.boon = 'thornCloak';
+  game.foe.life = 13;
+  game.player.mana = 5; game.player.maxMana = 6;
+  game.foe.mana = 1; game.foe.maxMana = 6;
+  game.player.hand = ['cinderHound', 'briarWolf', 'voidLantern', 'lanternNova', 'rootSnare'];
+  game.boon = 'venomVial';
   game.player.charge = 3;
   game.foe.charge = 2;
   game.foe.hand = ['magmaGolem', 'sparkDart', 'groveCub', 'starfall'];
-  game.player.deck = game.player.deck.slice(0, 17);
-  game.foe.deck = game.foe.deck.slice(0, 18);
-  const cub = makeSpirit('groveCub', 'player');
-  cub.evolved = true; cub.marks = 2; cub.power += 1; cub.health = 5; cub.maxHealth = 6;
-  const paladin = makeSpirit('dawnPaladin', 'player');
-  game.player.board = [null, paladin, cub];
-  const archer = makeSpirit('mistArcher', 'foe'); archer.health = 2; archer.marks = 1;
-  game.foe.board = [makeSpirit('thornback', 'foe'), archer, makeSpirit('elderStag', 'foe')];
-  game.stats = { damageDealt: 9, cardsPlayed: 8, resonance: 2, combo: 1, evolutions: 1, flares: 0 };
-  logLine(game, 'Grove Cub strikes Elder Stag for 3. Bloom mends you.');
-  logLine(game, 'Resonance! tide answers tide: +1 mana.', 'good');
+  game.player.deck = game.player.deck.slice(0, 22);
+  game.foe.deck = game.foe.deck.slice(0, 23);
+  const caller = makeSpirit('tideCaller', 'player');
+  caller.evolved = true; caller.marks = 2; caller.power += 1; caller.health = 6; caller.maxHealth = 7;
+  const wolf = makeSpirit('briarWolf', 'player'); wolf.marks = 1;
+  game.player.board = [wolf, caller, makeSpirit('ancientEnt', 'player')];
+  const shark = makeSpirit('riptideShark', 'foe'); shark.health = 2; shark.marks = 1; shark.power += 1;
+  const lamp = makeSpirit('voidLantern', 'foe'); lamp.power += 1;
+  const archer = makeSpirit('starArcher', 'foe'); archer.power += 1;
+  game.foe.board = [shark, lamp, archer];
+  game.stats = { damageDealt: 14, cardsPlayed: 11, resonance: 2, combo: 1, evolutions: 1, flares: 0, rallies: 2, bossPhase: 1 };
   logLine(game, 'Combo x3! Your third card draws another.', 'good');
-  logLine(game, 'Omen: Ember Rising. Ember spirits +1 Power this round.', 'good');
-  logLine(game, 'The Ash King plays Elder Stag at the Grove Shrine.');
-  logLine(game, 'Grove Cub EVOLVES! +1 Power, +2 Health.', 'good');
-  logLine(game, 'Boon drafted: Thorn Cloak. Your spirits evolve faster.', 'good');
+  logLine(game, 'Rally! Tide Caller lifts 2 allies for +1 Power.', 'good');
+  logLine(game, 'Venom! Riptide Shark takes 1 more.', 'good');
+  logLine(game, 'Tide Caller EVOLVES! +1 Power, +2 Health.', 'good');
+  logLine(game, 'BOSS PHASE! The Ninth Lantern enrages at half Life: spirits +1 Power, draws a card.', 'bad');
+  logLine(game, 'Boon drafted: Venom Vial. Your spirits gain Venom.', 'good');
   logLine(game, 'Your Lantern Charge is full — flare it!', 'good');
   selected = 0;
   cursorLane = 0;
@@ -381,8 +385,8 @@ function setupShotScene() {
   if (shot === 'victory' || shot === 'defeat') {
     game.round = 8;
     game.stats = shot === 'victory'
-      ? { damageDealt: 24, cardsPlayed: 15, resonance: 3, combo: 2, evolutions: 2, flares: 1 }
-      : { damageDealt: 11, cardsPlayed: 13, resonance: 2, combo: 1, evolutions: 1, flares: 1 };
+      ? { damageDealt: 27, cardsPlayed: 18, resonance: 3, combo: 2, evolutions: 2, flares: 1, rallies: 3, bossPhase: 1 }
+      : { damageDealt: 11, cardsPlayed: 13, resonance: 2, combo: 1, evolutions: 1, flares: 1, rallies: 1, bossPhase: 1 };
     game.winner = shot === 'victory' ? 'player' : 'foe';
     if (shot === 'victory') game.foe.life = 0; else game.player.life = 0;
     selected = null;
@@ -442,12 +446,12 @@ function boot() {
   });
   if (shot === 'table' || shot === 'victory' || shot === 'defeat') setupShotScene();
   else if (shot === 'boon') {
-    rival = 'ash';
+    rival = 'ninth';
     game = createGame({ seed, difficulty: 'story', rival });
     game.phase = 'boon';
-    game.boonOffer = ['kindledLantern', 'thornCloak', 'starSatchel'];
+    game.boonOffer = ['venomVial', 'rallyBanner', 'harvestMoon'];
     $('title-screen').classList.add('hidden');
-    $('boon-subtitle').textContent = 'One boon bends this duel against The Ash King. Pick the rule you want to break.';
+    $('boon-subtitle').textContent = 'One boon bends this duel against The Ninth Lantern. Pick the rule you want to break.';
     renderBoonDraft($('boon-row'), game.boonOffer, RIVALS[rival].name);
     $('boon-screen').classList.remove('hidden');
     render();

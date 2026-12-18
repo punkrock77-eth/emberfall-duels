@@ -114,8 +114,8 @@ export function createGame({ seed = 1, difficulty = 'story', rival = 'vex' } = {
     omen: OMENS[Math.floor(rng() * OMENS.length)],
     player: makeSide('You, the Lantern Keeper', PLAYER_DECK, rng, 20),
     foe: makeSide(foeDef.name, FOE_DECK, rng, foeLife),
-    boon: null, boonOffer: [],
-    log: [], stats: { damageDealt: 0, cardsPlayed: 0, resonance: 0, combo: 0, evolutions: 0, flares: 0 },
+    boon: null, boonOffer: [], bossPhase: false,
+    log: [], stats: { damageDealt: 0, cardsPlayed: 0, resonance: 0, combo: 0, evolutions: 0, flares: 0, rallies: 0, bossPhase: 0 },
     winner: null,
   };
   for (let i = 0; i < 4; i++) drawCard(game, game.player);
@@ -267,6 +267,20 @@ function applyOnPlay(game, side, spirit, lane, events) {
     side.mana += 1;
     logLine(game, `Kindle! ${def.name} feeds the flame: +1 mana.`, 'good');
   }
+  // Rally (or the Rally Banner relic): every other friendly spirit
+  // gains +1 Power permanently when this spirit enters.
+  const rallies = def.keywords.includes('Rally')
+    || (side === game.player && game.boon === 'rallyBanner');
+  if (rallies) {
+    let lifted = 0;
+    side.board.forEach((ally, i) => {
+      if (ally && i !== lane) { ally.power += 1; lifted += 1; events.push({ type: 'buff', spirit: ally, lane: i }); }
+    });
+    if (lifted) {
+      logLine(game, `Rally! ${def.name} lifts ${lifted === 1 ? 'an ally' : `${lifted} allies`} for +1 Power.`, 'good');
+      if (side === game.player) game.stats.rallies = (game.stats.rallies || 0) + 1;
+    }
+  }
   if (def.keywords.includes('Swift')) {
     events.push(...attackWith(game, side, lane));
   }
@@ -324,6 +338,18 @@ export function playSpell(game, side, handIndex, target) {
       if (spirit) { spirit.health += 2; spirit.maxHealth += 2; }
     });
     events.push({ type: 'heal', side, amount: 6 });
+  } else if (cardId === 'lanternNova') {
+    [0, 1, 2].forEach((lane) => { if (foe.board[lane]) damageSpirit(game, foe, lane, 3, events); });
+    healHero(game, side, 2);
+    events.push({ type: 'heal', side, amount: 2 });
+    logLine(game, 'Lantern Nova! Every enemy spirit burns for 3.', 'good');
+  } else if (cardId === 'rootSnare' && target) {
+    const spirit = foe.board[target.lane];
+    if (spirit) {
+      spirit.frozen = true;
+      logLine(game, `Root Snare! ${CARDS[spirit.cardId].name} is rooted and frozen.`, 'good');
+      damageSpirit(game, foe, target.lane, 2, events);
+    }
   }
   return events;
 }
@@ -342,6 +368,16 @@ export function damageHero(game, side, amount, source) {
   if (side === game.foe) game.stats.damageDealt += amount;
   logLine(game, `${source}: ${side === game.player ? 'you take' : `${side.name} takes`} ${amount}.`, side === game.player ? 'bad' : 'good');
   checkWinner(game);
+  // Boss phase: every rival enrages once at half Life — their spirits
+  // gain +1 Power and they draw a card. The duel turns here.
+  if (side === game.foe && !game.winner && !game.bossPhase
+      && side.life > 0 && side.life <= side.maxLife / 2) {
+    game.bossPhase = true;
+    game.stats.bossPhase = 1;
+    side.board.forEach((spirit) => { if (spirit) spirit.power += 1; });
+    logLine(game, `BOSS PHASE! ${side.name} enrages at half Life: spirits +1 Power, draws a card.`, 'bad');
+    drawCard(game, side);
+  }
 }
 
 export function damageSpirit(game, side, lane, amount, events) {
@@ -367,6 +403,13 @@ export function damageSpirit(game, side, lane, amount, events) {
     } else {
       logLine(game, `${CARDS[spirit.cardId].name} shatters into embers.`);
       events.push({ type: 'death', spirit, lane });
+      // Harvest (or the Harvest Moon relic): death feeds the hand.
+      const harvests = (CARDS[spirit.cardId].keywords || []).includes('Harvest')
+        || (side === game.player && game.boon === 'harvestMoon');
+      if (harvests && !game.winner) {
+        logLine(game, `Harvest! ${side === game.player ? 'You draw' : `${side.name} draws`} a card from the ashes.`, 'good');
+        drawCard(game, side);
+      }
     }
   }
 }
@@ -408,6 +451,15 @@ export function attackWith(game, side, lane) {
   damageSpirit(game, foe, targetLane, strike, events);
   if (!defenderWasAegis && foe.board[targetLane] !== defender) gainMark(game, spirit, events);
   else if (!defenderWasAegis && foe.board[targetLane] === defender) gainMark(game, defender, events);
+  // Venom (or the Venom Vial relic): a struck spirit that survived
+  // the blow takes 1 more as the poison bites.
+  const venomous = CARDS[spirit.cardId].keywords.includes('Venom')
+    || (side === game.player && game.boon === 'venomVial');
+  if (venomous && !defenderWasAegis && foe.board[targetLane] === defender && !game.winner) {
+    logLine(game, `Venom! ${CARDS[defender.cardId].name} takes 1 more.`, 'good');
+    damageSpirit(game, foe, targetLane, 1, events);
+    if (foe.board[targetLane] !== defender) gainMark(game, spirit, events);
+  }
   if (excess > 0 && CARDS[spirit.cardId].keywords.includes('Pierce') && !game.winner) {
     damageHero(game, foe, excess, `${CARDS[spirit.cardId].name} pierces through`);
     events.push({ type: 'heroHit', side: foe, amount: excess });

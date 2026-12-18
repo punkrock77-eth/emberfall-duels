@@ -6,19 +6,23 @@
 
 **Emberfall Duels** is a complete, original card duel that runs offline in a
 desktop browser from static files. Command ember, tide, grove and star spirits
-across three shrines against three rivals on the lantern road — Warden Vex,
-the Mire Mother and the Ash King: matching a shrine grants +1 Power, a rotating
+across three shrines against five rivals on the lantern road — Warden Vex,
+the Mire Mother, Sable Cartographer, the Ash King and the Ninth Lantern
+itself: matching a shrine grants +1 Power, a rotating
 Omen empowers one suit each round, the counter wheel (Ember &gt; Grove &gt;
 Tide &gt; Ember) rewards readable matchups, playing two cards of one suit in a
 turn triggers Resonance for +1 mana and a third card triggers Combo x3 to draw,
 Guards must be attacked before the hero behind
-them, and Swift, Pierce, Kindle, Drain, Thorns, Bloom, Spark, Aegis, Echo and
-Chill effects make every hand a decision. Before every duel you draft 1 of 3
-boons (six in the pool) that bend the rules; fallen spirits fill your Lantern
+them, and Swift, Pierce, Kindle, Drain, Thorns, Bloom, Spark, Aegis, Echo,
+Chill, Rally, Venom and Harvest effects make every hand a decision. Every
+rival has a boss phase: at half Life they enrage, their spirits gain +1 Power
+and they draw a card. Before every duel you draft 1 of 3
+boons (nine in the pool, including relics that grant Venom, Rally or Harvest
+to your whole side) that bend the rules; fallen spirits fill your Lantern
 Charge, which flares to burn the strongest enemy and mend you; spirits that
 kill or survive twice evolve into golden +1/+2 versions of themselves. The
-Lantern Road campaign tracks which of the three rival stages you have cleared
-between visits. 30 cards, 37-card decks, Story and Challenge duels, keyboard
+Lantern Road campaign tracks which of the five rival stages you have cleared
+between visits. 40 cards, 47-card decks, Story and Challenge duels, keyboard
 and mouse play, synthesized sound, animated attacks, a battle log, and
 victory and defeat screens with duel statistics.
 

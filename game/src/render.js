@@ -36,6 +36,16 @@ const ART = {
   paladin: '<circle cx="50" cy="16" r="10" class="flame"/><path d="M50 28 L76 38 L72 66 Q50 80 28 66 L24 38 Z"/><path d="M50 34 L50 70 M36 48 L64 48" class="mouth"/><circle cx="42" cy="44" r="3" class="eye"/><circle cx="58" cy="44" r="3" class="eye"/>',
   oracle: '<path d="M50 6 L62 30 L50 24 L38 30 Z"/><circle cx="50" cy="42" r="18"/><path d="M28 78 Q50 58 72 78 L72 84 L28 84 Z"/><circle cx="50" cy="42" r="6" class="flame"/><path d="M20 30 L28 42 M80 30 L72 42" class="mouth"/>',
   revenant: '<path d="M50 8 C60 22 76 30 74 50 a24 22 0 1 1 -48 0 C24 30 40 22 50 8 Z"/><path d="M36 44 L46 50 M64 44 L54 50" class="mouth"/><circle cx="42" cy="56" r="3.4" class="eye"/><circle cx="58" cy="56" r="3.4" class="eye"/><path d="M42 68 Q50 63 58 68" class="mouth"/>',
+  hound: '<path d="M22 30 L40 22 L62 24 L82 38 L74 52 L56 50 L40 62 L30 48 Z"/><path d="M26 30 L18 12 L36 20 M62 24 L66 8 L76 22"/><circle cx="48" cy="38" r="3.4" class="eye"/><circle cx="72" cy="44" r="3" class="eye"/><path d="M30 48 Q20 58 12 56" class="mouth"/>',
+  sage: '<path d="M50 4 L76 40 L24 40 Z"/><rect x="16" y="40" width="68" height="7" rx="3"/><circle cx="50" cy="62" r="16"/><path d="M38 72 Q50 84 62 72 L58 60 L42 60 Z"/><circle cx="44" cy="58" r="3" class="eye"/><circle cx="56" cy="58" r="3" class="eye"/>',
+  caller: '<path d="M50 12 C50 12 30 34 30 48 a20 18 0 0 0 40 0 C70 34 50 12 50 12 Z"/><path d="M14 66 Q28 56 42 66 Q56 76 70 66 Q80 59 88 64" class="mouth"/><circle cx="43" cy="48" r="3.2" class="eye"/><circle cx="57" cy="48" r="3.2" class="eye"/><path d="M44 58 Q50 62 56 58" class="mouth"/>',
+  shark: '<path d="M8 48 Q34 20 66 26 L92 14 L84 38 Q92 48 84 60 L64 50 Q34 62 8 48 Z"/><path d="M40 28 L50 10 L58 28 Z"/><circle cx="72" cy="38" r="3.2" class="eye"/><path d="M58 50 L64 58 L70 50 L76 58" class="mouth"/>',
+  wolf: '<path d="M28 12 L42 28 L58 28 L74 12 L78 42 L62 68 L50 76 L38 68 L22 42 Z"/><circle cx="42" cy="42" r="3.4" class="eye"/><circle cx="58" cy="42" r="3.4" class="eye"/><path d="M44 60 L50 66 L56 60 M50 66 L50 72" class="mouth"/><path d="M30 30 L22 44 M70 30 L78 44" class="mouth"/>',
+  ent: '<path d="M38 84 L42 44 L30 26 L44 34 L46 14 L54 32 L68 20 L60 42 L64 84 Z"/><circle cx="46" cy="52" r="3.2" class="eye"/><circle cx="58" cy="52" r="3.2" class="eye"/><path d="M44 66 Q52 70 60 66" class="mouth"/><path d="M42 44 L24 52 M60 42 L78 34" class="mouth"/>',
+  starbow: '<path d="M34 8 Q72 42 34 78" class="mouth"/><path d="M34 8 L34 78" class="mouth"/><path d="M34 43 L86 43 M86 43 L72 34 M86 43 L72 52" class="mouth"/><path d="M50 22 L54 32 L64 32 L56 38 L59 48 L50 42 L41 48 L44 38 L36 32 L46 32 Z" class="flame"/>',
+  voidlamp: '<rect x="32" y="20" width="36" height="46" rx="10"/><path d="M40 20 Q50 4 60 20 M36 66 L64 66 L60 78 L40 78 Z"/><circle cx="50" cy="43" r="12" class="flame"/><path d="M42 38 L58 48 M58 38 L42 48" class="mouth"/>',
+  nova: '<circle cx="50" cy="42" r="13" class="flame"/><path d="M50 6 L54 26 M50 58 L54 78 M14 42 L34 42 M66 42 L86 42 M25 17 L38 30 M62 54 L75 67 M75 17 L62 30 M38 54 L25 67" class="mouth"/>',
+  snare: '<path d="M20 78 Q30 44 50 40 Q72 44 80 78 M50 40 L50 14 M50 28 Q34 28 28 12 Q46 14 50 28 M50 22 Q66 22 72 6 Q54 8 50 22"/><circle cx="50" cy="52" r="9" class="flame"/>',
 };
 
 export function suitIcon(suit, size = 18) {
@@ -280,7 +290,7 @@ export function renderBoonChip(el, game) {
 
 export function renderTitleCards(el) {
   el.innerHTML = '';
-  ['ashPhoenix', 'starDrake', 'worldrootTitan'].forEach((cardId, i) => {
+  ['voidLantern', 'ancientEnt', 'riptideShark'].forEach((cardId, i) => {
     const card = document.createElement('div');
     card.className = `card title-card suit-frame-${CARDS[cardId].suit} tilt-${i}`;
     card.innerHTML = cardFace(cardId);

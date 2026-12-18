@@ -45,6 +45,8 @@
       <div class="wheel-line"><span>&#10022;</span><span>Combo x3<small>third card in a turn draws a card</small></span></div>
       <div class="wheel-line"><span>&#9733;</span><span>Evolution<small>kill or survive twice: +1/+2, golden</small></span></div>
       <div class="wheel-line"><span>&#128737;</span><span>Aegis &middot; Echo &middot; Chill<small>block, return, freeze</small></span></div>
+      <div class="wheel-line"><span>&#2691;</span><span>Rally &middot; Venom &middot; Harvest<small>lift allies, poison, draw on death</small></span></div>
+      <div class="wheel-line"><span>&#9760;</span><span>Boss phase<small>rival enrages at half Life: +1 Power, draws</small></span></div>
     </div>
     <div id="rail-buttons">
       <button id="help-btn" type="button">How to play <span>H</span></button>
@@ -59,14 +61,14 @@
   <div class="title-inner">
     <p class="eyebrow">A LANTERN-LIT CARD DUEL</p>
     <h2 class="game-title">EMBERFALL<br><span>DUELS</span></h2>
-    <p class="tagline">Command ember, tide and grove spirits across three shrines.
-      Out-read Warden Vex, trigger Resonance, and bring his lantern down.</p>
+    <p class="tagline">40 cards, five rivals, one lantern road. Command ember, tide,
+      grove and star spirits across three shrines — and survive every boss phase.</p>
     <div id="title-cards" aria-hidden="true"></div>
     <p class="rival-label">CHOOSE YOUR RIVAL ON THE LANTERN ROAD</p>
     <div id="rival-row" aria-label="Choose your rival"></div>
     <div class="title-actions">
       <button id="play-story" type="button" class="big-btn primary">Play &mdash; Story duel</button>
-      <button id="play-challenge" type="button" class="big-btn">Challenge Vex</button>
+      <button id="play-challenge" type="button" class="big-btn">Challenge duel</button>
     </div>
     <ul class="title-rules">
       <li><b>3 shrines:</b> a spirit on its own shrine hits for +1.</li>
@@ -79,6 +81,9 @@
       <li><b>Boon draft:</b> pick 1 of 3 boons before every duel.</li>
       <li><b>Lantern Charge:</b> fallen spirits fill it; flare to burn &amp; mend.</li>
       <li><b>Evolution:</b> spirits that kill or survive twice evolve +1/+2.</li>
+      <li><b>Rally &middot; Venom &middot; Harvest:</b> lift allies, poison struck spirits, draw on death.</li>
+      <li><b>Boss phase:</b> every rival enrages at half Life — spirits +1 Power, draws a card.</li>
+      <li><b>9 boons &amp; relics:</b> draft 1 of 3 before each of the five rival duels.</li>
     </ul>
   </div>
 </section>
@@ -89,7 +94,7 @@
     <h2 class="boon-title">Choose your boon</h2>
     <p class="tagline" id="boon-subtitle">One boon bends this duel. Pick the rule you want to break.</p>
     <div id="boon-row" aria-label="Choose one of three boons"></div>
-    <p class="boon-note">30 cards &middot; 3 rivals &middot; omens, counter wheel, Combo x3, Evolution, Aegis, Echo, Chill</p>
+    <p class="boon-note">40 cards &middot; 5 rivals &middot; 9 boons &amp; relics &middot; omens, counter wheel, Combo x3, Evolution, Rally, Venom, Harvest, boss phases</p>
   </div>
 </section>
 
@@ -123,15 +128,20 @@
         <b>Thorns</b> wounds any attacker. <b>Bloom</b> and <b>Spark</b> fire when played.
         <b>Pierce</b> burns excess damage through. <b>Kindle</b> refunds mana.
         <b>Aegis</b> shrugs off the first damage. <b>Echo</b> returns from death once.
-        <b>Chill</b> freezes the strongest enemy when played.</p></div>
-      <div><h3>Boons, charge &amp; evolution</h3><p>Draft <b>1 of 3 boons</b> before each duel.
+        <b>Chill</b> freezes the strongest enemy when played.
+        <b>Rally</b> gives your other spirits +1 Power when played.
+        <b>Venom</b> deals 1 more to spirits it strikes.
+        <b>Harvest</b> draws a card when it dies.</p></div>
+      <div><h3>Boons, charge &amp; evolution</h3><p>Draft <b>1 of 3 boons</b> (9 in the pool,
+        including relics that grant Venom, Rally or Harvest to your whole side) before each duel.
         Fallen spirits and hero damage fill your <b>Lantern Charge</b>: at 3 pips,
         <b>Flare the Lantern</b> (F) burns the strongest enemy for 3 and mends you for 3.
         A spirit that kills or survives a strike earns an Ember Mark; at two marks it
         <b>evolves</b> for +1 Power and +2 Health.</p></div>
-      <div><h3>Winning</h3><p>Reduce Warden Vex from 20 Life to 0 before he does the
-        same to you. Watch his mana and hand size: a big hand on high mana means
-        a heavy turn is coming, so keep a Guard or a Frostbind ready.</p></div>
+      <div><h3>Winning &amp; boss phases</h3><p>Climb the Lantern Road through five rivals,
+        from Warden Vex to the Ninth Lantern itself. At half Life every rival enters a
+        <b>boss phase</b>: their spirits gain +1 Power and they draw a card, so save a
+        Guard, a freeze or your Lantern flare for the turn the lantern cracks.</p></div>
     </div>
     <button id="help-close" type="button" class="big-btn primary">Back to the duel</button>
   </div>

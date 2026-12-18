@@ -47,14 +47,32 @@ export const CARDS = {
   dawnPaladin: { name: 'Dawn Paladin',  cost: 4, suit: 'star',  kind: 'spirit', power: 3, health: 5, keywords: ['Guard', 'Aegis'], art: 'paladin', text: 'Guard. Aegis: shrugs off the first damage. Matches every shrine.' },
   rimeOracle:  { name: 'Rime Oracle',   cost: 3, suit: 'tide',  kind: 'spirit', power: 2, health: 4, keywords: ['Foresight', 'Chill'], art: 'oracle', text: 'Foresight: draw a card. Chill: freeze the strongest enemy.' },
   cinderRevenant:{ name: 'Cinder Revenant', cost: 4, suit: 'ember', kind: 'spirit', power: 4, health: 3, keywords: ['Swift', 'Echo'], art: 'revenant', text: 'Swift. Echo: when it dies, it returns to your hand once.' },
+
+  // Rev5 expansion: Rally, Venom and Harvest join the keyword set, and
+  // the catalog grows to 40 cards across all four suits.
+  cinderHound: { name: 'Cinder Hound',  cost: 2, suit: 'ember', kind: 'spirit', power: 3, health: 2, keywords: ['Swift', 'Rally'], art: 'hound', text: 'Swift. Rally: your other spirits gain +1 Power.' },
+  pyreSage:    { name: 'Pyre Sage',     cost: 3, suit: 'ember', kind: 'spirit', power: 2, health: 4, keywords: ['Kindle', 'Foresight'], art: 'sage', text: 'Kindle: gain 1 mana. Foresight: draw a card.' },
+  tideCaller:  { name: 'Tide Caller',   cost: 3, suit: 'tide',  kind: 'spirit', power: 2, health: 5, keywords: ['Rally'], art: 'caller', text: 'Rally: your other spirits gain +1 Power. The tide answers.' },
+  riptideShark:{ name: 'Riptide Shark', cost: 4, suit: 'tide',  kind: 'spirit', power: 5, health: 3, keywords: ['Pierce', 'Venom'], art: 'shark', text: 'Pierce. Venom: spirits it strikes take 1 more.' },
+  briarWolf:   { name: 'Briar Wolf',    cost: 3, suit: 'grove', kind: 'spirit', power: 4, health: 3, keywords: ['Venom'], art: 'wolf', text: 'Venom: spirits it strikes take 1 more. Thorns in its teeth.' },
+  ancientEnt:  { name: 'Ancient Ent',   cost: 5, suit: 'grove', kind: 'spirit', power: 4, health: 9, keywords: ['Guard', 'Harvest'], art: 'ent', text: 'Guard. Harvest: when it dies, draw a card.' },
+  starArcher:  { name: 'Star Archer',   cost: 3, suit: 'star',  kind: 'spirit', power: 3, health: 3, keywords: ['Pierce', 'Foresight'], art: 'starbow', text: 'Pierce. Foresight: draw a card. Matches every shrine.' },
+  voidLantern: { name: 'Void Lantern',  cost: 4, suit: 'star',  kind: 'spirit', power: 4, health: 4, keywords: ['Aegis', 'Echo'], art: 'voidlamp', text: 'Aegis. Echo: returns to your hand once. Matches every shrine.' },
+  lanternNova: { name: 'Lantern Nova',  cost: 4, suit: 'star',  kind: 'spell', target: 'none', art: 'nova', text: 'Deal 3 damage to every enemy spirit. Heal your hero for 2.' },
+  rootSnare:   { name: 'Root Snare',    cost: 2, suit: 'grove', kind: 'spell', target: 'enemySpirit', art: 'snare', text: 'Deal 2 to an enemy spirit and freeze it: it skips its next attack.' },
 };
 
-// Three rivals on the lantern road. Each reads differently: Vex guards,
-// the Mire Mother heals and thorns, the Ash King races face damage.
+// Five rivals on the lantern road. Each reads differently: Vex guards,
+// the Mire Mother heals and thorns, Sable freezes and draws, the Ash King
+// races face damage, and the Ninth Lantern itself waits at the road's end.
+// Every rival has a boss phase: at half Life they enrage, their spirits
+// gain +1 Power, and they draw a card (see damageHero in state.js).
 export const RIVALS = {
-  vex:  { name: 'Warden Vex',   title: 'Keeper of the Ninth Lantern', life: 20, hand: 4, style: 'Guards & removal' },
-  mire: { name: 'Mire Mother',  title: 'She Who Roots the Dark',      life: 23, hand: 4, style: 'Thorns & healing' },
-  ash:  { name: 'The Ash King', title: 'Last Flame of Emberfall',     life: 24, hand: 5, style: 'Swift & Pierce race' },
+  vex:   { name: 'Warden Vex',        title: 'Keeper of the Ninth Lantern', life: 20, hand: 4, style: 'Guards & removal' },
+  mire:  { name: 'Mire Mother',       title: 'She Who Roots the Dark',      life: 23, hand: 4, style: 'Thorns & healing' },
+  sable: { name: 'Sable Cartographer', title: 'She Maps the Drowned Roads', life: 22, hand: 5, style: 'Freeze & draw' },
+  ash:   { name: 'The Ash King',      title: 'Last Flame of Emberfall',     life: 24, hand: 5, style: 'Swift & Pierce race' },
+  ninth: { name: 'The Ninth Lantern', title: 'The Light That Eats Lights',  life: 27, hand: 5, style: 'Boss: enrages at half Life' },
 };
 
 // The counter wheel: Ember burns Grove, Grove drinks Tide, Tide douses
@@ -79,6 +97,8 @@ export const PLAYER_DECK = [
   'starfall', 'renewal', 'groveCub', 'tideSerpent',
   'kindleSprite', 'mistArcher', 'briarWitch', 'cometKnight', 'kindleFlame', 'tideWard',
   'dawnPaladin', 'rimeOracle', 'cinderRevenant',
+  'cinderHound', 'pyreSage', 'tideCaller', 'riptideShark', 'briarWolf',
+  'ancientEnt', 'starArcher', 'voidLantern', 'lanternNova', 'rootSnare',
 ];
 
 export const FOE_DECK = [
@@ -89,6 +109,8 @@ export const FOE_DECK = [
   'starfall', 'renewal', 'emberFox', 'magmaGolem',
   'kindleSprite', 'mistArcher', 'briarWitch', 'cometKnight', 'kindleFlame', 'tideWard',
   'dawnPaladin', 'rimeOracle', 'cinderRevenant',
+  'cinderHound', 'pyreSage', 'tideCaller', 'riptideShark', 'briarWolf',
+  'ancientEnt', 'starArcher', 'voidLantern', 'lanternNova', 'rootSnare',
 ];
 
 export function cardDef(id) {

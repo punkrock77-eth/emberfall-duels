@@ -33,6 +33,10 @@ function spiritScore(game, cardId, lane) {
   if (def.keywords.includes('Chill')) score += 3;
   if (def.keywords.includes('Pierce')) score += 2;
   if (def.keywords.includes('Kindle')) score += 2;
+  if (def.keywords.includes('Rally')) score += foe.board.filter(Boolean).length * 2;
+  if (def.keywords.includes('Venom')) score += 3;
+  if (def.keywords.includes('Harvest')) score += 3;
+  if (def.keywords.includes('Foresight')) score += 2;
   if (def.keywords.includes('Drain') && foe.life <= 10) score += 3;
   if (foe.suitsPlayed.includes(def.suit) && !foe.resonanceUsed) score += 2;
   return score;
@@ -103,6 +107,14 @@ function spellPlay(game) {
         }
       });
       if (lane >= 0 && missing >= 3) return { handIndex, target: { lane }, kind: 'spell' };
+    }
+    if (cardId === 'lanternNova') {
+      const count = player.board.filter(Boolean).length;
+      const kills = player.board.filter((s) => s && s.health <= 3).length;
+      if (count >= 2 && kills >= 1) return { handIndex, target: null, kind: 'spell' };
+    }
+    if (cardId === 'rootSnare' && target && effectivePower(target.spirit, target.lane) >= 4) {
+      return { handIndex, target: { lane: target.lane }, kind: 'spell' };
     }
     if (cardId === 'emberSurge') {
       let lane = -1; let power = 0;
