@@ -1,7 +1,7 @@
 // Game state and rules for Emberfall Duels. No DOM in here: main.js drives
 // the turn flow and render.js paints whatever this module computes.
 
-import { CARDS, LANES, PLAYER_DECK, FOE_DECK, RIVALS, OMENS } from './cards.js';
+import { CARDS, LANES, PLAYER_DECK, FOE_DECK, RIVALS, OMENS, COUNTERS } from './cards.js';
 
 export function makeRng(seed) {
   let a = seed >>> 0 || 1;
@@ -39,7 +39,7 @@ function makeSide(name, deckIds, rng, life) {
     mana: 0, maxMana: 0,
     deck: shuffled(deckIds, rng), hand: [],
     board: [null, null, null],
-    fatigue: 0, suitsPlayed: [], resonanceUsed: false,
+    fatigue: 0, suitsPlayed: [], resonanceUsed: false, cardsThisTurn: 0,
   };
 }
 
@@ -96,6 +96,7 @@ export function startTurn(game, side) {
   side.mana = side.maxMana;
   side.suitsPlayed = [];
   side.resonanceUsed = false;
+  side.cardsThisTurn = 0;
   for (const spirit of side.board) if (spirit) spirit.justPlayed = false;
   drawCard(game, side);
 }
@@ -133,6 +134,12 @@ function payForCard(game, side, handIndex) {
     logLine(game, `Resonance! ${def.suit} answers ${def.suit}: +1 mana.`, 'good');
   }
   side.suitsPlayed.push(def.suit);
+  side.cardsThisTurn += 1;
+  if (side.cardsThisTurn === 3) {
+    logLine(game, `Combo x3! ${side === game.player ? 'Your' : 'The rival\u2019s'} third card draws another.`, 'good');
+    if (side === game.player) game.stats.combo = (game.stats.combo || 0) + 1;
+    drawCard(game, side);
+  }
   return { cardId, def };
 }
 
@@ -291,10 +298,12 @@ export function attackWith(game, side, lane) {
     return events;
   }
   const defender = foe.board[targetLane];
+  const countered = COUNTERS[CARDS[spirit.cardId].suit] === CARDS[defender.cardId].suit;
+  const strike = power + (countered ? 1 : 0);
   events.push({ type: 'lunge', spirit, lane, toLane: targetLane, hero: false });
-  logLine(game, `${CARDS[spirit.cardId].name} (${power}) strikes ${CARDS[defender.cardId].name}.`);
-  const excess = power - defender.health;
-  damageSpirit(game, foe, targetLane, power, events);
+  logLine(game, `${CARDS[spirit.cardId].name} (${strike}) strikes ${CARDS[defender.cardId].name}${countered ? ' — counter wheel +1!' : '.'}`);
+  const excess = strike - defender.health;
+  damageSpirit(game, foe, targetLane, strike, events);
   if (excess > 0 && CARDS[spirit.cardId].keywords.includes('Pierce') && !game.winner) {
     damageHero(game, foe, excess, `${CARDS[spirit.cardId].name} pierces through`);
     events.push({ type: 'heroHit', side: foe, amount: excess });

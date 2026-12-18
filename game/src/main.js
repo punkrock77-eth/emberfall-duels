@@ -146,7 +146,8 @@ function showEnd() {
     <div><b>${game.round}</b><span>rounds</span></div>
     <div><b>${game.stats.damageDealt}</b><span>damage to Vex</span></div>
     <div><b>${game.stats.cardsPlayed}</b><span>cards played</span></div>
-    <div><b>${game.stats.resonance}</b><span>Resonances</span></div>`;
+    <div><b>${game.stats.resonance}</b><span>Resonances</span></div>
+    <div><b>${game.stats.combo || 0}</b><span>Combo x3</span></div>`;
   $('end-screen').classList.remove('hidden');
   if (won) sounds.victory(); else sounds.defeat();
   render();
@@ -309,6 +310,7 @@ function setupShotScene() {
   game.stats = { damageDealt: 9, cardsPlayed: 8, resonance: 2 };
   logLine(game, 'Grove Cub strikes Elder Stag for 3. Bloom mends you.');
   logLine(game, 'Resonance! tide answers tide: +1 mana.', 'good');
+  logLine(game, 'Combo x3! Your third card draws another.', 'good');
   logLine(game, 'Omen: Ember Rising. Ember spirits +1 Power this round.', 'good');
   logLine(game, 'The Ash King plays Elder Stag at the Grove Shrine.');
   logLine(game, 'Your Lantern Wisp is Swift: it strikes the moment it lands.', 'good');
@@ -318,8 +320,8 @@ function setupShotScene() {
   if (shot === 'victory' || shot === 'defeat') {
     game.round = 8;
     game.stats = shot === 'victory'
-      ? { damageDealt: 23, cardsPlayed: 14, resonance: 3 }
-      : { damageDealt: 11, cardsPlayed: 13, resonance: 2 };
+      ? { damageDealt: 23, cardsPlayed: 14, resonance: 3, combo: 2 }
+      : { damageDealt: 11, cardsPlayed: 13, resonance: 2, combo: 1 };
     game.winner = shot === 'victory' ? 'player' : 'foe';
     if (shot === 'victory') game.foe.life = 0; else game.player.life = 0;
     selected = null;

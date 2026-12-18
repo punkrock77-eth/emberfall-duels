@@ -54,6 +54,11 @@ export const RIVALS = {
   ash:  { name: 'The Ash King', title: 'Last Flame of Emberfall',     life: 24, hand: 5, style: 'Swift & Pierce race' },
 };
 
+// The counter wheel: Ember burns Grove, Grove drinks Tide, Tide douses
+// Ember. A spirit striking a countered suit hits for +1 Power. Star is
+// outside the wheel and is never countered.
+export const COUNTERS = { ember: 'grove', grove: 'tide', tide: 'ember' };
+
 // One omen rules each round: spirits of its suit strike for +1 Power,
 // on top of any shrine bonus. Star omens bless Star spirits only.
 export const OMENS = [

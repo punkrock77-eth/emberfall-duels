@@ -8,8 +8,10 @@
 desktop browser from static files. Command ember, tide, grove and star spirits
 across three shrines against three rivals on the lantern road — Warden Vex,
 the Mire Mother and the Ash King: matching a shrine grants +1 Power, a rotating
-Omen empowers one suit each round, playing two cards of one suit in a turn
-triggers Resonance for +1 mana, Guards must be attacked before the hero behind
+Omen empowers one suit each round, the counter wheel (Ember &gt; Grove &gt;
+Tide &gt; Ember) rewards readable matchups, playing two cards of one suit in a
+turn triggers Resonance for +1 mana and a third card triggers Combo x3 to draw,
+Guards must be attacked before the hero behind
 them, and Swift, Pierce, Kindle, Drain, Thorns, Bloom, Spark and Frostbind
 effects make every hand a decision. 27 cards, 34-card decks, Story and
 Challenge duels, keyboard and mouse play, synthesized sound, animated attacks,
