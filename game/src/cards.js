@@ -1,0 +1,65 @@
+// Card catalog for Emberfall Duels: suits, shrines, every card definition
+// and the two deck lists. Pure data, no game state.
+
+export const SUITS = {
+  ember: { label: 'Ember', glyph: 'M12 2 C15 7 19 9 19 14 a7 7 0 1 1 -14 0 C5 9 9 7 12 2 Z', color: '#ff7a3c' },
+  tide: { label: 'Tide', glyph: 'M12 2 C12 2 5 10 5 15 a7 7 0 0 0 14 0 C19 10 12 2 12 2 Z', color: '#38b6ff' },
+  grove: { label: 'Grove', glyph: 'M20 4 C11 4 4 9 4 18 C4 19 4 20 4 20 C13 20 20 14 20 4 Z M4 20 C7 14 12 9 18 6', color: '#5fd35f' },
+  star: { label: 'Star', glyph: 'M12 2 L14.5 9 L22 9.5 L16 14 L18 21.5 L12 17.5 L6 21.5 L8 14 L2 9.5 L9.5 9 Z', color: '#ffd84d' },
+};
+
+export const LANES = [
+  { id: 'ember', name: 'Ember Shrine', suit: 'ember' },
+  { id: 'tide', name: 'Tide Shrine', suit: 'tide' },
+  { id: 'grove', name: 'Grove Shrine', suit: 'grove' },
+];
+
+// art: which drawn spirit portrait render.js paints on the card face.
+export const CARDS = {
+  cinderImp:   { name: 'Cinder Imp',    cost: 1, suit: 'ember', kind: 'spirit', power: 2, health: 1, keywords: ['Swift'], art: 'imp', text: 'Swift. Strikes the moment it lands.' },
+  puddleSprite:{ name: 'Puddle Sprite', cost: 1, suit: 'tide',  kind: 'spirit', power: 1, health: 3, keywords: ['Guard'], art: 'sprite', text: 'Guard. Small, brave, very damp.' },
+  emberFox:    { name: 'Ember Fox',     cost: 2, suit: 'ember', kind: 'spirit', power: 3, health: 2, keywords: [], art: 'fox', text: 'It steals warmth and keeps the change.' },
+  groveCub:    { name: 'Grove Cub',     cost: 2, suit: 'grove', kind: 'spirit', power: 2, health: 4, keywords: ['Bloom'], art: 'cub', text: 'Bloom: heal your hero for 2.' },
+  starMoth:    { name: 'Star Moth',     cost: 2, suit: 'star',  kind: 'spirit', power: 2, health: 2, keywords: ['Foresight'], art: 'moth', text: 'Foresight: draw a card. Matches every shrine.' },
+  tideSerpent: { name: 'Tide Serpent',  cost: 3, suit: 'tide',  kind: 'spirit', power: 3, health: 5, keywords: [], art: 'serpent', text: 'The river remembers every duel.' },
+  thornback:   { name: 'Thornback',     cost: 3, suit: 'grove', kind: 'spirit', power: 2, health: 6, keywords: ['Guard', 'Thorns'], art: 'turtle', text: 'Guard. Thorns: attackers take 1.' },
+  lanternWisp: { name: 'Lantern Wisp',  cost: 3, suit: 'star',  kind: 'spirit', power: 4, health: 3, keywords: ['Swift'], art: 'wisp', text: 'Swift. Matches every shrine.' },
+  magmaGolem:  { name: 'Magma Golem',   cost: 4, suit: 'ember', kind: 'spirit', power: 5, health: 5, keywords: [], art: 'golem', text: 'Built from a mountain that lost its temper.' },
+  reefGuardian:{ name: 'Reef Guardian', cost: 4, suit: 'tide',  kind: 'spirit', power: 3, health: 8, keywords: ['Guard'], art: 'guardian', text: 'Guard. The tide wall holds.' },
+  elderStag:   { name: 'Elder Stag',    cost: 4, suit: 'grove', kind: 'spirit', power: 5, health: 6, keywords: ['Bloom'], art: 'stag', text: 'Bloom: heal your hero for 3.' },
+  ashPhoenix:  { name: 'Ash Phoenix',   cost: 5, suit: 'ember', kind: 'spirit', power: 5, health: 4, keywords: ['Swift', 'Drain'], art: 'phoenix', text: 'Swift. Drain: its damage heals you.' },
+  starDrake:   { name: 'Starfall Drake',cost: 5, suit: 'star',  kind: 'spirit', power: 6, health: 5, keywords: ['Spark'], art: 'drake', text: 'Spark: deal 2 to the strongest enemy. Matches every shrine.' },
+  deepLeviathan:{ name: 'Deep Leviathan',cost: 6, suit: 'tide', kind: 'spirit', power: 8, health: 7, keywords: [], art: 'leviathan', text: 'When it surfaces, the table tilts.' },
+  worldrootTitan:{ name: 'Worldroot Titan',cost: 6, suit: 'grove',kind: 'spirit', power: 7, health: 9, keywords: ['Guard', 'Bloom'], art: 'titan', text: 'Guard. Bloom: heal your hero for 3.' },
+
+  sparkDart:   { name: 'Spark Dart',    cost: 1, suit: 'ember', kind: 'spell', target: 'enemy', art: 'dart', text: 'Deal 2 damage to an enemy spirit or Vex.' },
+  mendlight:   { name: 'Mendlight',     cost: 2, suit: 'star',  kind: 'spell', target: 'none', art: 'mend', text: 'Heal your hero for 4. Draw a card.' },
+  emberSurge:  { name: 'Ember Surge',   cost: 2, suit: 'ember', kind: 'spell', target: 'ally', art: 'surge', text: 'Give a friendly spirit +2 Power and +1 Health.' },
+  frostbind:   { name: 'Frostbind',     cost: 3, suit: 'tide',  kind: 'spell', target: 'enemySpirit', art: 'frost', text: 'Deal 1 to an enemy spirit and freeze it: it skips its next attack.' },
+  starfall:    { name: 'Starfall',      cost: 3, suit: 'star',  kind: 'spell', target: 'none', art: 'fall', text: 'Deal 2 damage to every enemy spirit.' },
+  renewal:     { name: 'Renewal',       cost: 4, suit: 'grove', kind: 'spell', target: 'none', art: 'renewal', text: 'Heal your hero for 6. Your spirits gain +2 Health.' },
+};
+
+export const PLAYER_DECK = [
+  'cinderImp', 'cinderImp', 'puddleSprite', 'emberFox', 'emberFox', 'groveCub',
+  'starMoth', 'starMoth', 'tideSerpent', 'thornback', 'lanternWisp', 'magmaGolem',
+  'reefGuardian', 'elderStag', 'ashPhoenix', 'starDrake', 'deepLeviathan', 'worldrootTitan',
+  'sparkDart', 'sparkDart', 'mendlight', 'emberSurge', 'emberSurge', 'frostbind',
+  'starfall', 'renewal', 'groveCub', 'tideSerpent',
+];
+
+export const FOE_DECK = [
+  'cinderImp', 'puddleSprite', 'puddleSprite', 'emberFox', 'groveCub', 'groveCub',
+  'starMoth', 'tideSerpent', 'tideSerpent', 'thornback', 'thornback', 'lanternWisp',
+  'magmaGolem', 'reefGuardian', 'elderStag', 'ashPhoenix', 'starDrake', 'deepLeviathan',
+  'worldrootTitan', 'sparkDart', 'mendlight', 'emberSurge', 'frostbind', 'frostbind',
+  'starfall', 'renewal', 'emberFox', 'magmaGolem',
+];
+
+export function cardDef(id) {
+  return CARDS[id];
+}
+
+export function suitLabel(suit) {
+  return SUITS[suit].label;
+}

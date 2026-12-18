@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Duels — a lantern-lit card duel</title>
+<link rel="stylesheet" href="styles/table.css">
+<link rel="stylesheet" href="styles/cards.css">
+</head>
+<body>
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<main id="stage">
+  <section id="table" aria-label="Emberfall Duels game table">
+    <header id="foe-bar" class="hero-bar foe"></header>
+    <div id="foe-hand" class="foe-hand" aria-label="Opponent hand"></div>
+
+    <div id="lanes" aria-label="Three shrine lanes"></div>
+
+    <div id="player-hand" class="player-hand" aria-label="Your hand"></div>
+    <footer id="player-bar" class="hero-bar player"></footer>
+  </section>
+
+  <aside id="rail">
+    <div id="brand">
+      <div class="brand-mark" aria-hidden="true">&#10022;</div>
+      <div>
+        <h1>Emberfall<br>Duels</h1>
+        <p id="round-label">Round 1</p>
+      </div>
+    </div>
+    <div id="turn-banner">Your turn</div>
+    <div id="hint">Pick a glowing card, then a glowing lane.</div>
+    <button id="end-turn" type="button">End turn &amp; attack <span>E</span></button>
+    <div id="log" aria-live="polite" aria-label="Battle log"></div>
+    <div class="suit-legend" aria-label="Suit legend">
+      <div><span style="color:#ff7a3c">&#9670;</span><span>Ember<small>swift, burning</small></span></div>
+      <div><span style="color:#38b6ff">&#9670;</span><span>Tide<small>guarded, freezing</small></span></div>
+      <div><span style="color:#5fd35f">&#9670;</span><span>Grove<small>healing, thorny</small></span></div>
+      <div><span style="color:#ffd84d">&#10022;</span><span>Star<small>matches every shrine</small></span></div>
+    </div>
+    <div id="rail-buttons">
+      <button id="help-btn" type="button">How to play <span>H</span></button>
+      <button id="sound-btn" type="button">Sound on <span>M</span></button>
+      <button id="restart-btn" type="button">Restart</button>
+    </div>
+    <p id="keys">Keys: 1-7 pick card &middot; &#8592;&#8594; lane &middot; Enter play &middot; E end turn</p>
+  </aside>
+</main>
+
+<section id="title-screen" class="overlay">
+  <div class="title-inner">
+    <p class="eyebrow">A LANTERN-LIT CARD DUEL</p>
+    <h2 class="game-title">EMBERFALL<br><span>DUELS</span></h2>
+    <p class="tagline">Command ember, tide and grove spirits across three shrines.
+      Out-read Warden Vex, trigger Resonance, and bring his lantern down.</p>
+    <div id="title-cards" aria-hidden="true"></div>
+    <div class="title-actions">
+      <button id="play-story" type="button" class="big-btn primary">Play &mdash; Story duel</button>
+      <button id="play-challenge" type="button" class="big-btn">Challenge Vex</button>
+    </div>
+    <ul class="title-rules">
+      <li><b>3 shrines:</b> a spirit on its own shrine hits for +1.</li>
+      <li><b>Resonance:</b> two cards of one suit in a turn gain 1 mana.</li>
+      <li><b>Guard:</b> enemy attacks must strike a Guard first.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="end-screen" class="overlay hidden">
+  <div class="end-inner">
+    <p id="end-eyebrow" class="eyebrow">THE LAST LANTERN FALLS</p>
+    <h2 id="end-title">VICTORY</h2>
+    <p id="end-text"></p>
+    <div id="end-stats"></div>
+    <div class="title-actions">
+      <button id="again-btn" type="button" class="big-btn primary">Play again</button>
+      <button id="title-btn" type="button" class="big-btn">Title screen</button>
+    </div>
+  </div>
+</section>
+
+<section id="help-screen" class="overlay hidden">
+  <div class="help-inner">
+    <h2>How to play</h2>
+    <div class="help-grid">
+      <div><h3>Your turn</h3><p>You gain mana each round (up to 7) and draw a card.
+        Click a card in your hand, then click a glowing lane or target.
+        Press <b>End turn &amp; attack</b> and every spirit you control strikes
+        down its lane: the enemy spirit there, a Guard elsewhere, or Vex himself.</p></div>
+      <div><h3>Shrines &amp; suits</h3><p>Ember, Tide and Grove shrines empower matching
+        spirits with +1 Power. Star spirits match every shrine. Playing two cards
+        of the same suit in one turn triggers <b>Resonance</b>: gain 1 mana.</p></div>
+      <div><h3>Keywords</h3><p><b>Swift</b> attacks the moment it is played.
+        <b>Guard</b> must be attacked before the hero behind it.
+        <b>Drain</b> heals your hero for the damage dealt.
+        <b>Thorns</b> wounds any attacker. <b>Bloom</b> and <b>Spark</b> fire when played.</p></div>
+      <div><h3>Winning</h3><p>Reduce Warden Vex from 20 Life to 0 before he does the
+        same to you. Watch his mana and hand size: a big hand on high mana means
+        a heavy turn is coming, so keep a Guard or a Frostbind ready.</p></div>
+    </div>
+    <button id="help-close" type="button" class="big-btn primary">Back to the duel</button>
+  </div>
+</section>
+
+<div id="toast" class="hidden" role="status"></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

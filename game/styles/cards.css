@@ -1,0 +1,130 @@
+/* Emberfall Duels cards: faces, suit frames, hand fan and board spirits. */
+
+.card {
+  position: relative; flex: none; text-align: left;
+  font-family: inherit; color: #241a10;
+  background: linear-gradient(165deg, #fff6dd 0%, #f3dfae 58%, #e4c384 100%);
+  border: 3px solid #8a6420; border-radius: 14px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .5), inset 0 0 0 2px rgba(255, 255, 255, .55);
+  display: flex; flex-direction: column; padding: 7px 8px 8px;
+}
+.suit-frame-ember { border-color: #c94f1e; }
+.suit-frame-tide { border-color: #1e7fc9; }
+.suit-frame-grove { border-color: #3f9e3f; }
+.suit-frame-star { border-color: #c9973f; }
+
+.card-top { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+.cost-gem {
+  width: 27px; height: 27px; flex: none; transform: rotate(45deg);
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 38% 32%, #9fe0ff, #1e7fc9 70%);
+  border: 2px solid #dff4ff; border-radius: 7px;
+  color: #fff; font-size: 16px; font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+  box-shadow: 0 2px 7px rgba(30, 127, 201, .65);
+}
+.cost-gem.small { width: 23px; height: 23px; font-size: 14px; }
+.card-name { flex: 1; font-size: 14.5px; font-weight: 900; line-height: 1.05; letter-spacing: .2px; }
+.suit-icon { flex: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+
+.card-art {
+  position: relative; margin-top: 5px; border-radius: 10px; overflow: hidden;
+  border: 2px solid rgba(90, 60, 20, .45);
+  display: flex; align-items: center; justify-content: center;
+}
+.card-art.suit-ember { background: radial-gradient(circle at 50% 78%, #ffb84d, #e2543e 55%, #7a1e2e); }
+.card-art.suit-tide { background: radial-gradient(circle at 50% 78%, #7fe0ff, #1e7fc9 55%, #123a7a); }
+.card-art.suit-grove { background: radial-gradient(circle at 50% 78%, #c8ff9d, #3f9e3f 55%, #14532d); }
+.card-art.suit-star { background: radial-gradient(circle at 50% 78%, #ffe98a, #c9973f 45%, #4a2566); }
+.spirit-art { width: 104%; height: 104%; flex: none; }
+.spirit-art path, .spirit-art circle, .spirit-art ellipse, .spirit-art rect {
+  fill: rgba(24, 14, 44, .88);
+}
+.spirit-art .eye { fill: #ffe9b8; }
+.spirit-art .mouth { fill: none; stroke: rgba(24, 14, 44, .88); stroke-width: 3.4; stroke-linecap: round; }
+.spirit-art .muzzle, .spirit-art .shell { fill: rgba(255, 246, 221, .5); }
+.spirit-art .flame { fill: #ffd84d; }
+
+.card-keywords {
+  text-align: center; font-size: 11px; font-weight: 900; letter-spacing: 1.2px;
+  text-transform: uppercase; color: #7a3a10; margin-top: 5px; min-height: 13px;
+}
+.card-text { font-size: 12px; line-height: 1.28; color: #4a3418; margin-top: 2px; flex: 1; }
+.card-stats { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4px; }
+.stat {
+  min-width: 34px; height: 34px; padding: 0 6px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; gap: 1px;
+  font-size: 20px; font-weight: 900; color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .7);
+  border: 2.5px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .4);
+}
+.stat.power { background: radial-gradient(circle at 38% 30%, #ffb84d, #d84315 72%); }
+.stat.power.boosted { box-shadow: 0 0 14px 3px rgba(255, 184, 77, .85); }
+.stat.power i { font-size: 10px; font-style: normal; }
+.stat.health { background: radial-gradient(circle at 38% 30%, #9fe8a8, #2e8b3a 72%); }
+.stat.health.hurt { background: radial-gradient(circle at 38% 30%, #ff9d9d, #b71c1c 72%); }
+.spell-tag {
+  justify-content: center; font-size: 12px; font-weight: 900; letter-spacing: 3px;
+  color: #7a3a10; padding-bottom: 4px;
+}
+
+/* Hand fan */
+.hand-card {
+  width: 134px; height: 176px; margin: 0 -13px; cursor: pointer;
+  transform: rotate(var(--tilt, 0deg)) translateY(var(--lift, 0px));
+  transform-origin: 50% 110%;
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  z-index: 1;
+}
+.hand-card .card-art { height: 58px; }
+.hand-card.playable { box-shadow: 0 8px 18px rgba(0, 0, 0, .5), 0 0 16px 2px rgba(255, 216, 77, .75); }
+.hand-card.unplayable { filter: saturate(.45) brightness(.72); cursor: default; }
+.hand-card:hover.playable, .hand-card.selected {
+  transform: rotate(0deg) translateY(-30px) scale(1.09);
+  z-index: 5; filter: none;
+  box-shadow: 0 18px 30px rgba(0, 0, 0, .6), 0 0 24px 4px rgba(255, 216, 77, .9);
+}
+.key-badge {
+  position: absolute; right: 6px; bottom: 6px;
+  font-size: 10px; font-weight: 900; color: #7a3a10;
+  border: 1.5px solid rgba(122, 58, 16, .55); border-radius: 4px; padding: 0 4px;
+  background: rgba(255, 246, 221, .8);
+}
+
+/* Board spirits */
+.board-card { width: 158px; height: 144px; cursor: default; transition: transform .18s ease; }
+.board-card .card-art { height: 58px; }
+.board-card .card-name { font-size: 13.5px; }
+.board-card.targetable { cursor: pointer; animation: pulse-red 1s infinite; }
+.board-card.frozen { filter: saturate(.5) hue-rotate(18deg) brightness(1.12); }
+.frozen-tag {
+  position: absolute; inset: auto 0 4px 0; text-align: center;
+  font-size: 12px; font-weight: 900; letter-spacing: 3px; color: #dff4ff;
+  text-shadow: 0 1px 4px rgba(0, 40, 80, .9);
+}
+.board-card.just-played { animation: land .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes land {
+  0% { transform: translateY(-46px) scale(1.14) rotate(-3deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+.board-card.lunge-up { transform: translateY(-58px) scale(1.07); z-index: 6; }
+.board-card.lunge-down { transform: translateY(58px) scale(1.07); z-index: 6; }
+.board-card.hit { animation: hit-shake .42s ease; }
+@keyframes hit-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px) rotate(-2deg); }
+  55% { transform: translateX(6px) rotate(2deg); }
+  80% { transform: translateX(-3px); }
+}
+
+/* Title screen showcase cards */
+.title-card { width: 168px; height: 232px; }
+.title-card .card-art { height: 96px; }
+.title-card .card-name { font-size: 16px; }
+.title-card .card-text { font-size: 13px; }
+.title-card.tilt-0 { transform: rotate(-7deg) translateY(12px); }
+.title-card.tilt-1 { transform: translateY(-8px) scale(1.06); z-index: 2; }
+.title-card.tilt-2 { transform: rotate(7deg) translateY(12px); }
+
+.cost-num { transform: rotate(-45deg); }

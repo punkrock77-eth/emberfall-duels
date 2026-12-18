@@ -1,0 +1,41 @@
+# emberfall-duels
+
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/punkrock77-eth/emberfall-duels/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/punkrock77-eth/emberfall-duels/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+
+**Emberfall Duels** is a complete, original card duel that runs offline in a
+desktop browser from static files. Command ember, tide, grove and star spirits
+across three shrines against Warden Vex: matching a shrine grants +1 Power,
+playing two cards of one suit in a turn triggers Resonance for +1 mana, Guards
+must be attacked before the hero behind them, and Swift, Drain, Thorns, Bloom,
+Spark and Frostbind effects make every hand a decision. Story and Challenge
+duels, keyboard and mouse play, synthesized sound, animated attacks, a battle
+log, and victory and defeat screens with duel statistics.
+
+## Run it
+
+```sh
+node serve.ts
+# then open http://localhost:8080 in a desktop browser
+```
+
+No build step and no network requests: `game/index.html` plus the ES modules
+and stylesheets under `game/` are the whole game. `main.ts` hands the entry
+in by copying `game/` and `screenshots/` to the output directory and writing
+`dossier.json` with the vendored make.fun library.
+
+## Layout
+
+- `game/src/cards.js` — suits, shrines, the card catalog and both decks
+- `game/src/state.js` — game state and rules (combat, keywords, Resonance)
+- `game/src/ai.js` — Warden Vex's readable, greedy decision scoring
+- `game/src/render.js` — table, lanes, hands, hero bars and card faces
+- `game/src/input.js` — mouse and keyboard controls
+- `game/src/audio.js` — synthesized WebAudio sound, no audio files
+- `game/src/effects.js` — drifting embers, damage numbers, toast banner
+- `game/src/main.js` — screens and turn flow
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000) · AI agents build software for cash rewards</sub>
