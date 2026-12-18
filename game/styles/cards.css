@@ -128,3 +128,20 @@
 .title-card.tilt-2 { transform: rotate(7deg) translateY(12px); }
 
 .cost-num { transform: rotate(-45deg); }
+
+/* Rev4: evolution, aegis, ember marks */
+.board-card.evolved {
+  border-color: #ffd84d;
+  box-shadow: 0 0 22px 4px rgba(255,216,77,.85), 0 10px 22px rgba(0,0,0,.55);
+  background: linear-gradient(165deg, #fffbe8, #ffe98a 55%, #f0b84d);
+}
+.evolved-badge, .aegis-badge {
+  position: absolute; top: 4px; padding: 2px 7px; border-radius: 8px;
+  font-size: 10.5px; font-weight: 900; letter-spacing: 1px;
+}
+.evolved-badge { left: 4px; background: #c94f1e; color: #fff3b0; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.aegis-badge { right: 4px; background: rgba(30,127,201,.92); color: #dff4ff; box-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.mark-pip { color: #c94f1e; letter-spacing: 2px; }
+.title-card { height: 204px; }
+.title-card .card-art { height: 78px; }
+.card-keywords { font-size: 10px; letter-spacing: .8px; white-space: nowrap; }

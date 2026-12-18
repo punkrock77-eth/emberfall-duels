@@ -21,6 +21,11 @@ export function bindInput(handlers) {
 
   document.getElementById('foe-bar').addEventListener('click', () => handlers.onFoeHero());
   document.getElementById('end-turn').addEventListener('click', () => handlers.onEndTurn());
+  document.getElementById('flare-btn').addEventListener('click', () => handlers.onFlare());
+  document.getElementById('boon-row').addEventListener('click', (event) => {
+    const boon = event.target.closest('[data-boon]');
+    if (boon) handlers.onBoon(boon.dataset.boon);
+  });
   document.getElementById('help-btn').addEventListener('click', () => handlers.onHelp(true));
   document.getElementById('help-close').addEventListener('click', () => handlers.onHelp(false));
   document.getElementById('sound-btn').addEventListener('click', () => handlers.onSound());
@@ -41,6 +46,7 @@ export function bindInput(handlers) {
     else if (key === 'arrowright') { handlers.onCursor(1); event.preventDefault(); }
     else if (key === 'enter') handlers.onConfirmLane();
     else if (key === 'e') handlers.onEndTurn();
+    else if (key === 'f') handlers.onFlare();
     else if (key === 'h') handlers.onHelp(null);
     else if (key === 'm') handlers.onSound();
     else if (key === 'escape') handlers.onCancel();

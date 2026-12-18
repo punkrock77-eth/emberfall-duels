@@ -30,8 +30,10 @@
       </div>
     </div>
     <div id="omen" class="omen"></div>
+    <div id="boon-chip" class="boon-chip hidden"></div>
     <div id="turn-banner">Your turn</div>
     <div id="hint">Pick a glowing card, then a glowing lane.</div>
+    <button id="flare-btn" type="button" disabled>&#127982; Flare the Lantern <span>F</span><small>burn strongest enemy 3 &middot; mend 3</small></button>
     <button id="end-turn" type="button">End turn &amp; attack <span>E</span></button>
     <div id="log" aria-live="polite" aria-label="Battle log"></div>
     <div class="suit-legend" aria-label="Suit legend">
@@ -41,13 +43,15 @@
       <div><span style="color:#ffd84d">&#10022;</span><span>Star<small>matches every shrine</small></span></div>
       <div class="wheel-line"><span>&#8635;</span><span>Counter wheel<small>Ember &gt; Grove &gt; Tide &gt; Ember: +1 Power</small></span></div>
       <div class="wheel-line"><span>&#10022;</span><span>Combo x3<small>third card in a turn draws a card</small></span></div>
+      <div class="wheel-line"><span>&#9733;</span><span>Evolution<small>kill or survive twice: +1/+2, golden</small></span></div>
+      <div class="wheel-line"><span>&#128737;</span><span>Aegis &middot; Echo &middot; Chill<small>block, return, freeze</small></span></div>
     </div>
     <div id="rail-buttons">
       <button id="help-btn" type="button">How to play <span>H</span></button>
       <button id="sound-btn" type="button">Sound on <span>M</span></button>
       <button id="restart-btn" type="button">Restart</button>
     </div>
-    <p id="keys">Keys: 1-7 pick card &middot; &#8592;&#8594; lane &middot; Enter play &middot; E end turn</p>
+    <p id="keys">Keys: 1-7 pick card &middot; &#8592;&#8594; lane &middot; Enter play &middot; F flare &middot; E end turn</p>
   </aside>
 </main>
 
@@ -72,7 +76,20 @@
       <li><b>Pierce &amp; Kindle:</b> excess damage burns through; Kindle refunds mana.</li>
       <li><b>Counter wheel:</b> Ember &gt; Grove &gt; Tide &gt; Ember, +1 Power.</li>
       <li><b>Combo x3:</b> your third card in a turn draws a card.</li>
+      <li><b>Boon draft:</b> pick 1 of 3 boons before every duel.</li>
+      <li><b>Lantern Charge:</b> fallen spirits fill it; flare to burn &amp; mend.</li>
+      <li><b>Evolution:</b> spirits that kill or survive twice evolve +1/+2.</li>
     </ul>
+  </div>
+</section>
+
+<section id="boon-screen" class="overlay hidden">
+  <div class="boon-inner">
+    <p class="eyebrow">THE LANTERN ROAD &middot; BOON DRAFT</p>
+    <h2 class="boon-title">Choose your boon</h2>
+    <p class="tagline" id="boon-subtitle">One boon bends this duel. Pick the rule you want to break.</p>
+    <div id="boon-row" aria-label="Choose one of three boons"></div>
+    <p class="boon-note">30 cards &middot; 3 rivals &middot; omens, counter wheel, Combo x3, Evolution, Aegis, Echo, Chill</p>
   </div>
 </section>
 
@@ -103,7 +120,15 @@
       <div><h3>Keywords</h3><p><b>Swift</b> attacks the moment it is played.
         <b>Guard</b> must be attacked before the hero behind it.
         <b>Drain</b> heals your hero for the damage dealt.
-        <b>Thorns</b> wounds any attacker. <b>Bloom</b> and <b>Spark</b> fire when played.</p></div>
+        <b>Thorns</b> wounds any attacker. <b>Bloom</b> and <b>Spark</b> fire when played.
+        <b>Pierce</b> burns excess damage through. <b>Kindle</b> refunds mana.
+        <b>Aegis</b> shrugs off the first damage. <b>Echo</b> returns from death once.
+        <b>Chill</b> freezes the strongest enemy when played.</p></div>
+      <div><h3>Boons, charge &amp; evolution</h3><p>Draft <b>1 of 3 boons</b> before each duel.
+        Fallen spirits and hero damage fill your <b>Lantern Charge</b>: at 3 pips,
+        <b>Flare the Lantern</b> (F) burns the strongest enemy for 3 and mends you for 3.
+        A spirit that kills or survives a strike earns an Ember Mark; at two marks it
+        <b>evolves</b> for +1 Power and +2 Health.</p></div>
       <div><h3>Winning</h3><p>Reduce Warden Vex from 20 Life to 0 before he does the
         same to you. Watch his mana and hand size: a big hand on high mana means
         a heavy turn is coming, so keep a Guard or a Frostbind ready.</p></div>

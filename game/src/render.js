@@ -3,6 +3,7 @@
 // card, tinted by suit so suits read by colour and shape at a glance.
 
 import { CARDS, LANES, SUITS, RIVALS } from './cards.js';
+import { BOONS, CAMPAIGN_STAGES, loadProgress } from './campaign.js';
 import { effectivePower, shrineBonus } from './state.js';
 import { foeIntentText } from './ai.js';
 
@@ -32,6 +33,9 @@ const ART = {
   archer: '<path d="M30 10 Q66 42 30 76" class="mouth"/><path d="M30 10 L30 76" class="mouth"/><path d="M30 43 L84 43 M84 43 L70 34 M84 43 L70 52" class="mouth"/><circle cx="52" cy="43" r="6" class="flame"/>',
   witch: '<path d="M50 4 L78 38 L22 38 Z"/><rect x="14" y="38" width="72" height="8" rx="4"/><circle cx="50" cy="60" r="17"/><circle cx="44" cy="58" r="3" class="eye"/><circle cx="56" cy="58" r="3" class="eye"/><path d="M44 68 Q50 64 56 68" class="mouth"/>',
   knight: '<path d="M50 6 L72 18 L72 46 Q72 66 50 78 Q28 66 28 46 L28 18 Z"/><path d="M50 6 L50 78 M32 34 L68 34" class="mouth"/><circle cx="42" cy="26" r="3" class="eye"/><circle cx="58" cy="26" r="3" class="eye"/><path d="M78 12 L92 6 L84 20 Z" class="flame"/>',
+  paladin: '<circle cx="50" cy="16" r="10" class="flame"/><path d="M50 28 L76 38 L72 66 Q50 80 28 66 L24 38 Z"/><path d="M50 34 L50 70 M36 48 L64 48" class="mouth"/><circle cx="42" cy="44" r="3" class="eye"/><circle cx="58" cy="44" r="3" class="eye"/>',
+  oracle: '<path d="M50 6 L62 30 L50 24 L38 30 Z"/><circle cx="50" cy="42" r="18"/><path d="M28 78 Q50 58 72 78 L72 84 L28 84 Z"/><circle cx="50" cy="42" r="6" class="flame"/><path d="M20 30 L28 42 M80 30 L72 42" class="mouth"/>',
+  revenant: '<path d="M50 8 C60 22 76 30 74 50 a24 22 0 1 1 -48 0 C24 30 40 22 50 8 Z"/><path d="M36 44 L46 50 M64 44 L54 50" class="mouth"/><circle cx="42" cy="56" r="3.4" class="eye"/><circle cx="58" cy="56" r="3.4" class="eye"/><path d="M42 68 Q50 63 58 68" class="mouth"/>',
 };
 
 export function suitIcon(suit, size = 18) {
@@ -83,6 +87,7 @@ export function makeBoardSpirit(spirit, lane, sideName, targetable, game = null)
   el.type = 'button';
   el.className = `card board-card suit-frame-${def.suit}`
     + (spirit.frozen ? ' frozen' : '')
+    + (spirit.evolved ? ' evolved' : '')
     + (targetable ? ' targetable' : '');
   el.dataset.side = sideName;
   el.dataset.lane = String(lane);
@@ -94,14 +99,23 @@ export function makeBoardSpirit(spirit, lane, sideName, targetable, game = null)
       <span class="card-name">${def.name}</span>
       ${suitIcon(def.suit, 17)}
     </div>
-    <div class="card-art suit-${def.suit}">${spiritArt(spirit.cardId)}${spirit.frozen ? '<span class="frozen-tag">FROZEN</span>' : ''}</div>
-    <div class="card-keywords">${(def.keywords || []).join(' &middot; ') || SUITS[def.suit].label}</div>
+    <div class="card-art suit-${def.suit}">${spiritArt(spirit.cardId)}${spirit.frozen ? '<span class="frozen-tag">FROZEN</span>' : ''}${spirit.aegis ? '<span class="aegis-badge" title="Aegis: shrugs off the first damage">&#128737; AEGIS</span>' : ''}${spirit.evolved ? '<span class="evolved-badge">&#9733; EVOLVED</span>' : ''}</div>
+    <div class="card-keywords">${(def.keywords || []).join(' &middot; ') || SUITS[def.suit].label}${spirit.marks && !spirit.evolved ? ` <span class="mark-pip" title="Ember Marks: two marks evolve this spirit">${'&#9679;'.repeat(spirit.marks)}${'&#9675;'.repeat(2 - spirit.marks)}</span>` : ''}</div>
     <div class="card-stats">
       <span class="stat power${bonus ? ' boosted' : ''}" title="Power${bonus ? ' (shrine +1)' : ''}">${effectivePower(spirit, lane, game)}${bonus ? '<i>+1</i>' : ''}</span>
       <span class="stat health${hurt}" title="Health">${spirit.health}</span>
     </div>`;
   el.setAttribute('aria-label', `${def.name}, power ${effectivePower(spirit, lane, game)}, health ${spirit.health}`);
   return el;
+}
+
+export function chargePips(side) {
+  let pips = '';
+  for (let i = 0; i < side.maxCharge; i++) {
+    pips += `<span class="charge-pip${i < side.charge ? ' lit' : ''}"></span>`;
+  }
+  const full = side.charge >= side.maxCharge;
+  return `<div class="charge${full ? ' full' : ''}" title="Lantern Charge ${side.charge}/${side.maxCharge}: flare burns the strongest enemy for 3 and mends you for 3"><span class="charge-label">&#127982; Lantern</span>${pips}<b>${full ? 'READY' : `${side.charge}/${side.maxCharge}`}</b></div>`;
 }
 
 function manaGems(side) {
@@ -144,6 +158,7 @@ export function renderHeroBar(el, game, who, targetable) {
     </div>
     <div class="life" title="Life"><span class="heart">&#10084;</span><b>${side.life}</b><small>/${side.maxLife}</small></div>
     ${manaGems(side)}
+    ${chargePips(side)}
     <div class="deck-count" title="Cards left in deck">Deck <b>${side.deck.length}</b></div>
     <div class="hand-count" title="Cards in hand">Hand <b>${side.hand.length}</b></div>`;
 }
@@ -211,7 +226,7 @@ export function renderPlayerHand(el, game, ui) {
 }
 
 export function renderLog(el, game) {
-  el.innerHTML = game.log.slice(-7)
+  el.innerHTML = game.log.slice(-6)
     .map((line) => `<div class="log-line ${line.tone}">${line.text}</div>`)
     .join('');
   el.scrollTop = el.scrollHeight;
@@ -225,14 +240,42 @@ export function renderOmen(el, game) {
 
 export function renderRivals(el, chosen) {
   el.innerHTML = '';
+  const progress = loadProgress();
   Object.entries(RIVALS).forEach(([id, rival]) => {
+    const stage = CAMPAIGN_STAGES.find((entry) => entry.rival === id);
+    const cleared = progress.cleared && progress.cleared[id];
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `rival-card${id === chosen ? ' chosen' : ''}`;
+    btn.className = `rival-card${id === chosen ? ' chosen' : ''}${cleared ? ' cleared' : ''}`;
     btn.dataset.rival = id;
-    btn.innerHTML = `<b>${rival.name}</b><small>${rival.title}</small><span>${rival.life} Life &middot; ${rival.style}</span>`;
+    btn.innerHTML = `<em>${stage ? stage.stage : ''}${cleared ? ' &middot; &#9733; cleared' : ''}</em><b>${rival.name}</b><small>${rival.title}</small><span>${rival.life} Life &middot; ${rival.style}</span><small class="rival-reward">${stage ? stage.reward : ''}</small>`;
     el.appendChild(btn);
   });
+}
+
+// The boon draft: three face-up boons, pick one to bend the duel.
+export function renderBoonDraft(el, offered, rivalName) {
+  el.innerHTML = offered.map((boonId) => {
+    const boon = BOONS[boonId];
+    return `<button type="button" class="boon-card" data-boon="${boonId}">
+      <span class="boon-glyph">${boon.glyph}</span>
+      <b>${boon.name}</b>
+      <small>${boon.text}</small>
+      <em>Draft vs ${rivalName}</em>
+    </button>`;
+  }).join('');
+}
+
+export function renderBoonChip(el, game) {
+  if (!el) return;
+  if (!game.boon || !BOONS[game.boon]) {
+    el.className = 'boon-chip hidden';
+    el.innerHTML = '';
+    return;
+  }
+  const boon = BOONS[game.boon];
+  el.className = 'boon-chip';
+  el.innerHTML = `<span>${boon.glyph}</span><span><b>Boon: ${boon.name}</b><small>${boon.text}</small></span>`;
 }
 
 export function renderTitleCards(el) {

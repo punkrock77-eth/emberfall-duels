@@ -44,6 +44,9 @@ export const CARDS = {
   cometKnight: { name: 'Comet Knight',  cost: 5, suit: 'star',  kind: 'spirit', power: 5, health: 4, keywords: ['Swift', 'Pierce'], art: 'knight', text: 'Swift. Pierce. Matches every shrine.' },
   kindleFlame: { name: 'Kindle Flame',  cost: 2, suit: 'ember', kind: 'spell', target: 'enemy', art: 'dart', text: 'Deal 3 damage. Kindle: gain 1 mana.' },
   tideWard:    { name: 'Tide Ward',     cost: 2, suit: 'tide',  kind: 'spell', target: 'ally', art: 'mend', text: 'Heal a friendly spirit for 4. It gains +1 Power.' },
+  dawnPaladin: { name: 'Dawn Paladin',  cost: 4, suit: 'star',  kind: 'spirit', power: 3, health: 5, keywords: ['Guard', 'Aegis'], art: 'paladin', text: 'Guard. Aegis: shrugs off the first damage. Matches every shrine.' },
+  rimeOracle:  { name: 'Rime Oracle',   cost: 3, suit: 'tide',  kind: 'spirit', power: 2, health: 4, keywords: ['Foresight', 'Chill'], art: 'oracle', text: 'Foresight: draw a card. Chill: freeze the strongest enemy.' },
+  cinderRevenant:{ name: 'Cinder Revenant', cost: 4, suit: 'ember', kind: 'spirit', power: 4, health: 3, keywords: ['Swift', 'Echo'], art: 'revenant', text: 'Swift. Echo: when it dies, it returns to your hand once.' },
 };
 
 // Three rivals on the lantern road. Each reads differently: Vex guards,
@@ -75,6 +78,7 @@ export const PLAYER_DECK = [
   'sparkDart', 'sparkDart', 'mendlight', 'emberSurge', 'emberSurge', 'frostbind',
   'starfall', 'renewal', 'groveCub', 'tideSerpent',
   'kindleSprite', 'mistArcher', 'briarWitch', 'cometKnight', 'kindleFlame', 'tideWard',
+  'dawnPaladin', 'rimeOracle', 'cinderRevenant',
 ];
 
 export const FOE_DECK = [
@@ -84,6 +88,7 @@ export const FOE_DECK = [
   'worldrootTitan', 'sparkDart', 'mendlight', 'emberSurge', 'frostbind', 'frostbind',
   'starfall', 'renewal', 'emberFox', 'magmaGolem',
   'kindleSprite', 'mistArcher', 'briarWitch', 'cometKnight', 'kindleFlame', 'tideWard',
+  'dawnPaladin', 'rimeOracle', 'cinderRevenant',
 ];
 
 export function cardDef(id) {

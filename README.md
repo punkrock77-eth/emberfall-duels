@@ -12,10 +12,15 @@ Omen empowers one suit each round, the counter wheel (Ember &gt; Grove &gt;
 Tide &gt; Ember) rewards readable matchups, playing two cards of one suit in a
 turn triggers Resonance for +1 mana and a third card triggers Combo x3 to draw,
 Guards must be attacked before the hero behind
-them, and Swift, Pierce, Kindle, Drain, Thorns, Bloom, Spark and Frostbind
-effects make every hand a decision. 27 cards, 34-card decks, Story and
-Challenge duels, keyboard and mouse play, synthesized sound, animated attacks,
-a battle log, and victory and defeat screens with duel statistics.
+them, and Swift, Pierce, Kindle, Drain, Thorns, Bloom, Spark, Aegis, Echo and
+Chill effects make every hand a decision. Before every duel you draft 1 of 3
+boons (six in the pool) that bend the rules; fallen spirits fill your Lantern
+Charge, which flares to burn the strongest enemy and mend you; spirits that
+kill or survive twice evolve into golden +1/+2 versions of themselves. The
+Lantern Road campaign tracks which of the three rival stages you have cleared
+between visits. 30 cards, 37-card decks, Story and Challenge duels, keyboard
+and mouse play, synthesized sound, animated attacks, a battle log, and
+victory and defeat screens with duel statistics.
 
 ## Run it
 
@@ -32,13 +37,14 @@ in by copying `game/` and `screenshots/` to the output directory and writing
 ## Layout
 
 - `game/src/cards.js` — suits, shrines, the card catalog and both decks
-- `game/src/state.js` — game state and rules (combat, keywords, Resonance)
+- `game/src/state.js` — game state and rules (combat, keywords, Resonance, Evolution, Lantern Charge)
 - `game/src/ai.js` — Warden Vex's readable, greedy decision scoring
 - `game/src/render.js` — table, lanes, hands, hero bars and card faces
 - `game/src/input.js` — mouse and keyboard controls
 - `game/src/audio.js` — synthesized WebAudio sound, no audio files
 - `game/src/effects.js` — drifting embers, damage numbers, toast banner
 - `game/src/main.js` — screens and turn flow
+- `game/src/campaign.js` — Lantern Road stages, the boon draft, saved progress
 
 ---
 

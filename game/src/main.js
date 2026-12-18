@@ -1,15 +1,18 @@
 // Emberfall Duels: boot, screens and turn flow. Rules live in state.js,
 // Vex's brain in ai.js, painting in render.js, input in input.js.
 
-import { CARDS } from './cards.js';
+import { CARDS, RIVALS } from './cards.js';
+import { draftBoons, applyBoon, recordVictory, nextRival, BOONS } from './campaign.js';
 import {
   createGame, startTurn, playSpirit, playSpell, attackWith,
   legalLanes, logLine, makeSpirit, checkWinner, rotateOmen,
+  flareLantern, canFlare, drawCard,
 } from './state.js';
 import { chooseFoePlay } from './ai.js';
 import {
   renderHeroBar, renderFoeHand, renderLanes, renderPlayerHand,
   renderLog, renderTitleCards, renderOmen, renderRivals,
+  renderBoonDraft, renderBoonChip,
 } from './render.js';
 import { bindInput } from './input.js';
 import { sounds, toggleMute, isMuted } from './audio.js';
@@ -45,7 +48,8 @@ function uiState() {
 
 function hintText() {
   if (game.winner) return 'The duel is decided.';
-  if (game.phase === 'foe') return 'Warden Vex is taking his turn\u2026';
+  if (game.phase === 'foe') return `${RIVALS[rival].name} is taking a turn\u2026`;
+  if (canFlare(game.player)) return 'Lantern Charge full! Flare the Lantern (F): burn the strongest enemy for 3, mend 3.';
   if (game.phase !== 'player') return 'The lanterns are lit.';
   if (selected === null) {
     const playable = game.player.hand.some((id) => CARDS[id].cost <= game.player.mana);
@@ -58,7 +62,7 @@ function hintText() {
   if (def.kind === 'spirit') return `Place ${def.name} on a glowing shrine lane. Matching shrine: +1 Power.`;
   if (def.target === 'none') return `Click ${def.name} again (or press Enter) to cast it.`;
   if (def.target === 'ally') return `Choose one of your spirits for ${def.name}.`;
-  return `Choose an enemy spirit${def.target === 'enemy' ? ' or Vex himself' : ''} for ${def.name}.`;
+  return `Choose an enemy spirit${def.target === 'enemy' ? ' or the rival hero' : ''} for ${def.name}.`;
 }
 
 function render() {
@@ -72,11 +76,16 @@ function render() {
   renderPlayerHand($('player-hand'), game, ui);
   renderLog($('log'), game);
   renderOmen($('omen'), game);
+  renderBoonChip($('boon-chip'), game);
+  $('flare-btn').disabled = !(game.phase === 'player' && canFlare(game.player) && !busy && !game.winner);
+  $('flare-btn').innerHTML = canFlare(game.player)
+    ? '&#127982; Flare the Lantern! <span>F</span><small>burn strongest enemy 3 &middot; mend 3</small>'
+    : `&#127982; Lantern Charge ${game.player.charge}/${game.player.maxCharge} <span>F</span><small>fallen spirits fill the lantern</small>`;
   $('round-label').textContent = `Round ${Math.max(1, game.round)} \u00b7 ${difficulty === 'challenge' ? 'Challenge' : 'Story'} duel`;
   $('turn-banner').textContent = game.winner
     ? (game.winner === 'player' ? 'Victory!' : 'Defeat')
     : game.phase === 'player' ? 'Your turn'
-    : game.phase === 'foe' ? 'Vex\u2019s turn' : 'Emberfall Duels';
+    : game.phase === 'foe' ? `${RIVALS[rival].name}\u2019s turn` : 'Emberfall Duels';
   $('turn-banner').className = game.phase === 'foe' ? 'foe-turn' : '';
   $('hint').textContent = hintText();
   $('end-turn').disabled = game.phase !== 'player' || busy;
@@ -119,6 +128,18 @@ async function playEvents(events) {
       sounds.play();
       const el = spiritElement(event.spirit.uid);
       if (el) el.classList.add('just-played');
+    } else if (event.type === 'evolve') {
+      const el = spiritElement(event.spirit.uid);
+      floatText(el, 'EVOLVED!', 'heal');
+      sounds.victory();
+    } else if (event.type === 'flare') {
+      shakeStage();
+      sounds.spell();
+    } else if (event.type === 'aegis') {
+      floatText(spiritElement(event.spirit.uid), 'AEGIS', 'heal');
+      sounds.select();
+    } else if (event.type === 'echo' || event.type === 'chill') {
+      sounds.spell();
     } else if (event.type === 'buff') {
       floatText(spiritElement(event.spirit.uid), '+2/+1', 'heal');
       sounds.heal();
@@ -139,15 +160,19 @@ function showEnd() {
   $('end-eyebrow').textContent = won ? 'THE LAST LANTERN FALLS' : 'YOUR LANTERN GOES DARK';
   $('end-title').textContent = won ? 'VICTORY' : 'DEFEAT';
   $('end-title').className = won ? 'won' : 'lost';
+  const next = won ? nextRival(rival) : null;
+  if (won && !shot) recordVictory(rival);
   $('end-text').textContent = won
-    ? 'Warden Vex bows over his shattered lantern. The shrines burn for you tonight.'
-    : 'Vex hangs your lantern beside the others. Shuffle up and take it back.';
+    ? `${RIVALS[rival].name} bows over a shattered lantern.${game.boon ? ` Boon: ${BOONS[game.boon].name}.` : ''}${next ? ` The Lantern Road opens: ${RIVALS[next].name} awaits.` : ' The last lantern is lit. The road is yours.'}`
+    : `${RIVALS[rival].name} hangs your lantern beside the others. Draft a new boon and take it back.`;
   $('end-stats').innerHTML = `
     <div><b>${game.round}</b><span>rounds</span></div>
-    <div><b>${game.stats.damageDealt}</b><span>damage to Vex</span></div>
+    <div><b>${game.stats.damageDealt}</b><span>damage to rival</span></div>
     <div><b>${game.stats.cardsPlayed}</b><span>cards played</span></div>
     <div><b>${game.stats.resonance}</b><span>Resonances</span></div>
-    <div><b>${game.stats.combo || 0}</b><span>Combo x3</span></div>`;
+    <div><b>${game.stats.combo || 0}</b><span>Combo x3</span></div>
+    <div><b>${game.stats.evolutions || 0}</b><span>Evolutions</span></div>
+    <div><b>${game.stats.flares || 0}</b><span>Lantern flares</span></div>`;
   $('end-screen').classList.remove('hidden');
   if (won) sounds.victory(); else sounds.defeat();
   render();
@@ -159,13 +184,38 @@ function newGame(nextDifficulty) {
   game = createGame({ seed, difficulty, rival });
   selected = null;
   busy = false;
+  game.boonOffer = draftBoons(game.rng);
+  game.phase = 'boon';
+  $('title-screen').classList.add('hidden');
+  $('end-screen').classList.add('hidden');
+  $('boon-subtitle').textContent = `One boon bends this duel against ${RIVALS[rival].name}. Pick the rule you want to break.`;
+  renderBoonDraft($('boon-row'), game.boonOffer, RIVALS[rival].name);
+  $('boon-screen').classList.remove('hidden');
+  sounds.select();
+  render();
+}
+
+function chooseBoon(boonId) {
+  if (game.phase !== 'boon') return;
+  const line = applyBoon(game, boonId, drawCard);
   game.round = 1;
   game.phase = 'player';
   startTurn(game, game.player);
-  logLine(game, 'The duel begins. You draw first blood or Vex does.', 'good');
-  $('title-screen').classList.add('hidden');
-  $('end-screen').classList.add('hidden');
+  if (line) logLine(game, line, 'good');
+  logLine(game, `The duel begins. You draw first blood or ${RIVALS[rival].name} does.`, 'good');
+  $('boon-screen').classList.add('hidden');
   sounds.turn();
+  showToast(`Boon: ${BOONS[boonId].name} — your turn`);
+  render();
+}
+
+async function flare() {
+  if (game.phase !== 'player' || busy || game.winner || !canFlare(game.player)) return;
+  busy = true;
+  selected = null;
+  const events = flareLantern(game, game.player);
+  await resolveEvents(events);
+  busy = false;
   render();
 }
 
@@ -213,7 +263,11 @@ async function foeTurn() {
   render();
   await wait(700);
   startTurn(game, game.foe);
-  logLine(game, 'Vex draws and the lanterns lean closer.');
+  logLine(game, `${RIVALS[rival].name} draws and the lanterns lean closer.`);
+  if (canFlare(game.foe) && !game.winner) {
+    await resolveEvents(flareLantern(game, game.foe));
+    await wait(620);
+  }
   render();
   await wait(650);
   for (let step = 0; step < 10 && !game.winner; step++) {
@@ -226,7 +280,7 @@ async function foeTurn() {
     await wait(620);
   }
   if (!game.winner) {
-    logLine(game, 'Vex signals the attack.');
+    logLine(game, `${RIVALS[rival].name} signals the attack.`);
     render();
     await wait(450);
     await attackPhase(game.foe);
@@ -299,29 +353,36 @@ function setupShotScene() {
   game.foe.life = 16;
   game.player.mana = 4; game.player.maxMana = 5;
   game.foe.mana = 1; game.foe.maxMana = 5;
-  game.player.hand = ['lanternWisp', 'emberSurge', 'frostbind', 'cometKnight', 'kindleFlame'];
+  game.player.hand = ['lanternWisp', 'dawnPaladin', 'rimeOracle', 'cinderRevenant', 'kindleFlame'];
+  game.boon = 'thornCloak';
+  game.player.charge = 3;
+  game.foe.charge = 2;
   game.foe.hand = ['magmaGolem', 'sparkDart', 'groveCub', 'starfall'];
   game.player.deck = game.player.deck.slice(0, 17);
   game.foe.deck = game.foe.deck.slice(0, 18);
-  const cub = makeSpirit('groveCub', 'player'); cub.health = 3;
-  game.player.board = [null, makeSpirit('reefGuardian', 'player'), cub];
-  const archer = makeSpirit('mistArcher', 'foe'); archer.health = 2;
+  const cub = makeSpirit('groveCub', 'player');
+  cub.evolved = true; cub.marks = 2; cub.power += 1; cub.health = 5; cub.maxHealth = 6;
+  const paladin = makeSpirit('dawnPaladin', 'player');
+  game.player.board = [null, paladin, cub];
+  const archer = makeSpirit('mistArcher', 'foe'); archer.health = 2; archer.marks = 1;
   game.foe.board = [makeSpirit('thornback', 'foe'), archer, makeSpirit('elderStag', 'foe')];
-  game.stats = { damageDealt: 9, cardsPlayed: 8, resonance: 2 };
+  game.stats = { damageDealt: 9, cardsPlayed: 8, resonance: 2, combo: 1, evolutions: 1, flares: 0 };
   logLine(game, 'Grove Cub strikes Elder Stag for 3. Bloom mends you.');
   logLine(game, 'Resonance! tide answers tide: +1 mana.', 'good');
   logLine(game, 'Combo x3! Your third card draws another.', 'good');
   logLine(game, 'Omen: Ember Rising. Ember spirits +1 Power this round.', 'good');
   logLine(game, 'The Ash King plays Elder Stag at the Grove Shrine.');
-  logLine(game, 'Your Lantern Wisp is Swift: it strikes the moment it lands.', 'good');
+  logLine(game, 'Grove Cub EVOLVES! +1 Power, +2 Health.', 'good');
+  logLine(game, 'Boon drafted: Thorn Cloak. Your spirits evolve faster.', 'good');
+  logLine(game, 'Your Lantern Charge is full — flare it!', 'good');
   selected = 0;
   cursorLane = 0;
   $('title-screen').classList.add('hidden');
   if (shot === 'victory' || shot === 'defeat') {
     game.round = 8;
     game.stats = shot === 'victory'
-      ? { damageDealt: 23, cardsPlayed: 14, resonance: 3, combo: 2 }
-      : { damageDealt: 11, cardsPlayed: 13, resonance: 2, combo: 1 };
+      ? { damageDealt: 24, cardsPlayed: 15, resonance: 3, combo: 2, evolutions: 2, flares: 1 }
+      : { damageDealt: 11, cardsPlayed: 13, resonance: 2, combo: 1, evolutions: 1, flares: 1 };
     game.winner = shot === 'victory' ? 'player' : 'foe';
     if (shot === 'victory') game.foe.life = 0; else game.player.life = 0;
     selected = null;
@@ -346,6 +407,8 @@ function boot() {
       if (def && def.target === 'enemy') castSelected({ hero: true });
     },
     onEndTurn: endTurn,
+    onFlare: flare,
+    onBoon: chooseBoon,
     onHelp: (show) => {
       const el = $('help-screen');
       const next = show === null ? el.classList.contains('hidden') : show;
@@ -378,7 +441,17 @@ function boot() {
     onCancel: () => { selected = null; render(); },
   });
   if (shot === 'table' || shot === 'victory' || shot === 'defeat') setupShotScene();
-  else render();
+  else if (shot === 'boon') {
+    rival = 'ash';
+    game = createGame({ seed, difficulty: 'story', rival });
+    game.phase = 'boon';
+    game.boonOffer = ['kindledLantern', 'thornCloak', 'starSatchel'];
+    $('title-screen').classList.add('hidden');
+    $('boon-subtitle').textContent = 'One boon bends this duel against The Ash King. Pick the rule you want to break.';
+    renderBoonDraft($('boon-row'), game.boonOffer, RIVALS[rival].name);
+    $('boon-screen').classList.remove('hidden');
+    render();
+  } else render();
 }
 
 boot();

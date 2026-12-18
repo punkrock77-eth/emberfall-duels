@@ -28,6 +28,11 @@ function spiritScore(game, cardId, lane) {
     score += Math.min(8, incoming);
   }
   if (def.keywords.includes('Swift')) score += 3;
+  if (def.keywords.includes('Aegis')) score += 4;
+  if (def.keywords.includes('Echo')) score += 3;
+  if (def.keywords.includes('Chill')) score += 3;
+  if (def.keywords.includes('Pierce')) score += 2;
+  if (def.keywords.includes('Kindle')) score += 2;
   if (def.keywords.includes('Drain') && foe.life <= 10) score += 3;
   if (foe.suitsPlayed.includes(def.suit) && !foe.resonanceUsed) score += 2;
   return score;
@@ -83,6 +88,21 @@ function spellPlay(game) {
     }
     if (cardId === 'renewal' && foe.life <= 10) {
       return { handIndex, target: null, kind: 'spell' };
+    }
+    if (cardId === 'kindleFlame') {
+      if (player.life <= 3) return { handIndex, target: { hero: true }, kind: 'spell' };
+      if (target && target.spirit.health <= 3 && target.value >= 7) {
+        return { handIndex, target: { lane: target.lane }, kind: 'spell' };
+      }
+    }
+    if (cardId === 'tideWard') {
+      let lane = -1; let missing = 0;
+      foe.board.forEach((spirit, i) => {
+        if (spirit && spirit.maxHealth - spirit.health > missing) {
+          missing = spirit.maxHealth - spirit.health; lane = i;
+        }
+      });
+      if (lane >= 0 && missing >= 3) return { handIndex, target: { lane }, kind: 'spell' };
     }
     if (cardId === 'emberSurge') {
       let lane = -1; let power = 0;

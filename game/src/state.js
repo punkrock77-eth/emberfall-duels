@@ -30,7 +30,68 @@ export function makeSpirit(cardId, owner) {
     uid: nextUid++, cardId, owner,
     power: def.power, health: def.health, maxHealth: def.health,
     frozen: false, justPlayed: true,
+    marks: 0, evolved: false,
+    aegis: (def.keywords || []).includes('Aegis'),
+    echoed: false,
   };
+}
+
+// Evolution: a spirit that kills or survives a strike earns an Ember
+// Mark. Two marks and it evolves: +1 Power, +2 Health, golden frame.
+export function gainMark(game, spirit, events) {
+  if (!spirit || spirit.evolved) return;
+  spirit.marks += 1;
+  if (spirit.marks >= 2) {
+    spirit.evolved = true;
+    spirit.power += 1;
+    spirit.health += 2;
+    spirit.maxHealth += 2;
+    logLine(game, `${CARDS[spirit.cardId].name} EVOLVES! +1 Power, +2 Health.`, 'good');
+    if (spirit.owner === 'player') game.stats.evolutions = (game.stats.evolutions || 0) + 1;
+    events.push({ type: 'evolve', spirit });
+  }
+}
+
+// Lantern Charge: your lantern fills when your spirits fall or your hero
+// bleeds. At three pips you may flare it (see flareLantern).
+export function gainCharge(game, side, amount = 1) {
+  const before = side.charge;
+  side.charge = Math.min(side.maxCharge, side.charge + amount);
+  if (side.charge === side.maxCharge && before < side.maxCharge) {
+    logLine(game, side === game.player
+      ? 'Your Lantern Charge is full — flare it!'
+      : 'The rival\u2019s Lantern Charge is full. Brace.', side === game.player ? 'good' : 'bad');
+  }
+}
+
+export function canFlare(side) {
+  return side.charge >= side.maxCharge;
+}
+
+// The hero power both duelists share: burn the strongest enemy spirit
+// for 3 and mend your hero for 3. Costs the whole charge.
+export function flareLantern(game, side) {
+  if (!canFlare(side) || game.winner) return [];
+  const foe = otherSide(game, side);
+  side.charge = 0;
+  if (side === game.player) game.stats.flares = (game.stats.flares || 0) + 1;
+  logLine(game, side === game.player
+    ? 'You flare the lantern! The strongest enemy burns for 3.'
+    : 'The rival flares their lantern! Your strongest spirit burns for 3.',
+  side === game.player ? 'good' : 'bad');
+  const events = [{ type: 'flare', side }];
+  let best = null;
+  foe.board.forEach((spirit, lane) => {
+    if (spirit && (!best || spirit.health > best.spirit.health)) best = { spirit, lane };
+  });
+  if (best) damageSpirit(game, foe, best.lane, 3, events);
+  else {
+    damageHero(game, foe, 3, 'The lantern flare');
+    events.push({ type: 'heroHit', side: foe, amount: 3 });
+  }
+  healHero(game, side, 3);
+  events.push({ type: 'heal', side, amount: 3 });
+  return events;
 }
 
 function makeSide(name, deckIds, rng, life) {
@@ -40,6 +101,7 @@ function makeSide(name, deckIds, rng, life) {
     deck: shuffled(deckIds, rng), hand: [],
     board: [null, null, null],
     fatigue: 0, suitsPlayed: [], resonanceUsed: false, cardsThisTurn: 0,
+    charge: 0, maxCharge: 3, echoUsed: false,
   };
 }
 
@@ -52,7 +114,8 @@ export function createGame({ seed = 1, difficulty = 'story', rival = 'vex' } = {
     omen: OMENS[Math.floor(rng() * OMENS.length)],
     player: makeSide('You, the Lantern Keeper', PLAYER_DECK, rng, 20),
     foe: makeSide(foeDef.name, FOE_DECK, rng, foeLife),
-    log: [], stats: { damageDealt: 0, cardsPlayed: 0, resonance: 0 },
+    boon: null, boonOffer: [],
+    log: [], stats: { damageDealt: 0, cardsPlayed: 0, resonance: 0, combo: 0, evolutions: 0, flares: 0 },
     winner: null,
   };
   for (let i = 0; i < 4; i++) drawCard(game, game.player);
@@ -65,6 +128,10 @@ export function rotateOmen(game) {
   game.omen = next[Math.floor(game.rng() * next.length)];
   logLine(game, `Omen: ${game.omen.name}. ${game.omen.text}`, 'good');
   return game.omen;
+}
+
+export function actorName(game, side) {
+  return side === game.player ? 'You' : side.name;
 }
 
 export function otherSide(game, side) {
@@ -84,7 +151,7 @@ export function drawCard(game, side) {
   }
   const id = side.deck.pop();
   if (side.hand.length >= 7) {
-    logLine(game, `${side === game.player ? 'Your' : 'Vex\u2019s'} hand is full: ${CARDS[id].name} burns away.`, 'bad');
+    logLine(game, `${side === game.player ? 'Your' : 'The rival\u2019s'} hand is full: ${CARDS[id].name} burns away.`, 'bad');
     return null;
   }
   side.hand.push(id);
@@ -146,8 +213,15 @@ function payForCard(game, side, handIndex) {
 export function playSpirit(game, side, handIndex, lane) {
   const { cardId, def } = payForCard(game, side, handIndex);
   const spirit = makeSpirit(cardId, side === game.player ? 'player' : 'foe');
+  if (side === game.player && game.boon === 'thornCloak') {
+    spirit.health += 1; spirit.maxHealth += 1; spirit.marks = 1;
+  }
+  if (side === game.player && game.boon === 'shrineBlessing'
+      && (def.suit === 'star' || def.suit === LANES[lane].suit)) {
+    spirit.power += 1;
+  }
   side.board[lane] = spirit;
-  logLine(game, `${side === game.player ? 'You play' : 'Vex plays'} ${def.name} at the ${LANES[lane].name}.`);
+  logLine(game, `${actorName(game, side)} play${side === game.player ? '' : 's'} ${def.name} at the ${LANES[lane].name}.`);
   const events = [{ type: 'play', spirit, lane }];
   applyOnPlay(game, side, spirit, lane, events);
   return events;
@@ -178,6 +252,17 @@ function applyOnPlay(game, side, spirit, lane, events) {
       events.push({ type: 'heroHit', side: foe, amount: 2 });
     }
   }
+  if (def.keywords.includes('Chill')) {
+    let best = null;
+    foe.board.forEach((enemy, i) => {
+      if (enemy && !enemy.frozen && (!best || enemy.power > best.enemy.power)) best = { enemy, lane: i };
+    });
+    if (best) {
+      best.enemy.frozen = true;
+      logLine(game, `Chill! ${def.name} freezes ${CARDS[best.enemy.cardId].name}.`, 'good');
+      events.push({ type: 'chill', spirit: best.enemy });
+    }
+  }
   if (def.keywords.includes('Kindle')) {
     side.mana += 1;
     logLine(game, `Kindle! ${def.name} feeds the flame: +1 mana.`, 'good');
@@ -192,7 +277,7 @@ export function playSpell(game, side, handIndex, target) {
   const { cardId, def } = payForCard(game, side, handIndex);
   const foe = otherSide(game, side);
   const events = [{ type: 'spell', cardId }];
-  logLine(game, `${side === game.player ? 'You cast' : 'Vex casts'} ${def.name}.`);
+  logLine(game, `${actorName(game, side)} cast${side === game.player ? '' : 's'} ${def.name}.`);
   if (cardId === 'sparkDart') {
     if (target && target.hero) {
       damageHero(game, foe, 2, 'Spark Dart');
@@ -247,26 +332,42 @@ export function healHero(game, side, amount) {
   const before = side.life;
   side.life = Math.min(side.maxLife, side.life + amount);
   if (side.life > before) {
-    logLine(game, `${side === game.player ? 'You heal' : 'Vex heals'} for ${side.life - before}.`, 'good');
+    logLine(game, `${actorName(game, side)} heal${side === game.player ? '' : 's'} for ${side.life - before}.`, 'good');
   }
 }
 
 export function damageHero(game, side, amount, source) {
   side.life -= amount;
+  gainCharge(game, side);
   if (side === game.foe) game.stats.damageDealt += amount;
-  logLine(game, `${source}: ${side === game.player ? 'you take' : 'Vex takes'} ${amount}.`, side === game.player ? 'bad' : 'good');
+  logLine(game, `${source}: ${side === game.player ? 'you take' : `${side.name} takes`} ${amount}.`, side === game.player ? 'bad' : 'good');
   checkWinner(game);
 }
 
 export function damageSpirit(game, side, lane, amount, events) {
   const spirit = side.board[lane];
   if (!spirit) return;
+  if (spirit.aegis && amount > 0) {
+    spirit.aegis = false;
+    logLine(game, `Aegis! ${CARDS[spirit.cardId].name} shrugs off the damage.`, 'good');
+    events.push({ type: 'aegis', spirit, lane });
+    return;
+  }
   spirit.health -= amount;
   events.push({ type: 'spiritHit', spirit, lane, amount });
   if (spirit.health <= 0) {
     side.board[lane] = null;
-    logLine(game, `${CARDS[spirit.cardId].name} shatters into embers.`);
-    events.push({ type: 'death', spirit, lane });
+    gainCharge(game, side);
+    if ((CARDS[spirit.cardId].keywords || []).includes('Echo') && !side.echoUsed
+        && side.hand.length < 7) {
+      side.echoUsed = true;
+      side.hand.push(spirit.cardId);
+      logLine(game, `Echo! ${CARDS[spirit.cardId].name} returns to ${side === game.player ? 'your' : 'the rival\u2019s'} hand.`, 'good');
+      events.push({ type: 'echo', spirit, lane });
+    } else {
+      logLine(game, `${CARDS[spirit.cardId].name} shatters into embers.`);
+      events.push({ type: 'death', spirit, lane });
+    }
   }
 }
 
@@ -303,7 +404,10 @@ export function attackWith(game, side, lane) {
   events.push({ type: 'lunge', spirit, lane, toLane: targetLane, hero: false });
   logLine(game, `${CARDS[spirit.cardId].name} (${strike}) strikes ${CARDS[defender.cardId].name}${countered ? ' — counter wheel +1!' : '.'}`);
   const excess = strike - defender.health;
+  const defenderWasAegis = defender.aegis;
   damageSpirit(game, foe, targetLane, strike, events);
+  if (!defenderWasAegis && foe.board[targetLane] !== defender) gainMark(game, spirit, events);
+  else if (!defenderWasAegis && foe.board[targetLane] === defender) gainMark(game, defender, events);
   if (excess > 0 && CARDS[spirit.cardId].keywords.includes('Pierce') && !game.winner) {
     damageHero(game, foe, excess, `${CARDS[spirit.cardId].name} pierces through`);
     events.push({ type: 'heroHit', side: foe, amount: excess });
@@ -312,7 +416,11 @@ export function attackWith(game, side, lane) {
   // The defender strikes back, and Thorns bite on top.
   const back = effectivePower(defender, targetLane, game)
     + (CARDS[defender.cardId].keywords.includes('Thorns') ? 1 : 0);
-  if (side.board[lane] === spirit) damageSpirit(game, side, lane, back, events);
+  if (side.board[lane] === spirit) {
+    const attackerWasAegis = spirit.aegis;
+    damageSpirit(game, side, lane, back, events);
+    if (!attackerWasAegis && side.board[lane] === spirit) gainMark(game, spirit, events);
+  }
   return events;
 }
 
